@@ -163,3 +163,5 @@ A clear route for each kind of conversation. Choose the channel that fits your m
 
 A public page with the personal BTC receiving address and network details: [Bitcoin support](SUPPORT.md).
 
+[![Buy Me a BitCoffee](https://img.shields.io/badge/Buy%20Me%20a%20BitCoffee-f7931a?logo=bitcoin&logoColor=white&color=f7931a&style=flat&label=Support)](https://buymeabitcoffee.vercel.app/btc/1ELzAYTXoqFDLeaxY6H6uTfDLCxfxNZZ3q?identifier=Amin+Shahsaheb)
+
