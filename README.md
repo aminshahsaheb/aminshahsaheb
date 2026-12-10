@@ -159,9 +159,11 @@ A clear route for each kind of conversation. Choose the channel that fits your m
 
 ---
 
-## Bitcoin support
+## Crypto support
 
-A public page with the personal BTC receiving address and network details: [Bitcoin support](SUPPORT.md).
+Personal receiving addresses for Bitcoin, BNB and USDT on their exact networks: [Crypto support and network details](SUPPORT.md).
 
-[![Buy Me a BitCoffee](https://img.shields.io/badge/Buy%20Me%20a%20BitCoffee-f7931a?logo=bitcoin&logoColor=white&color=f7931a&style=flat&label=Support)](https://buymeabitcoffee.vercel.app/btc/1ELzAYTXoqFDLeaxY6H6uTfDLCxfxNZZ3q?identifier=Amin+Shahsaheb)
+[![Open Donatr](https://img.shields.io/badge/Donatr-All%20payment%20methods-6C5CE7?style=flat)](https://donatr.ee/aminshahsaheb)
+
+[![Buy Me a BitCoffee](https://img.shields.io/badge/Buy%20Me%20a%20BitCoffee-BTC%20only-f7931a?logo=bitcoin&logoColor=white&color=f7931a&style=flat)](https://buymeabitcoffee.vercel.app/btc/1ELzAYTXoqFDLeaxY6H6uTfDLCxfxNZZ3q?identifier=Amin+Shahsaheb)
 
