@@ -156,3 +156,10 @@ A clear route for each kind of conversation. Choose the channel that fits your m
 <sub>Strategy → Architecture → Product → Evidence</sub>
 
 </div>
+
+---
+
+## Bitcoin support
+
+A public page with the personal BTC receiving address and network details: [Bitcoin support](SUPPORT.md).
+
