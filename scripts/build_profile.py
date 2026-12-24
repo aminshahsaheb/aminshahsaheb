@@ -3,6 +3,8 @@ Type is converted to paths so it renders identically everywhere.
 Run: pip install fonttools uharfbuzz && python scripts/build_profile.py"""
 import math
 import random
+import re
+import xml.etree.ElementTree as ET
 import urllib.request
 from pathlib import Path
 
@@ -125,11 +127,39 @@ def tiles(d, gid, c, size=56, o=.16):
     return f"url(#{gid})"
 
 
+SVG_NS = "http://www.w3.org/2000/svg"
+ET.register_namespace("", SVG_NS)
+
+
+def still(svg):
+    """Motion-free copy for people who ask their system to reduce motion: every
+    animated attribute takes its first value and travelling dots are removed."""
+    root = ET.fromstring(svg)
+    for parent in list(root.iter()):
+        for el in list(parent):
+            motion = el.find(f"{{{SVG_NS}}}animateMotion")
+            if motion is not None and el.tag.endswith("circle") and el.get("cx") is None:
+                parent.remove(el)
+                continue
+            for kid in list(el):
+                if kid.tag == f"{{{SVG_NS}}}animate":
+                    el.set(kid.get("attributeName"), kid.get("values").split(";")[0])
+                elif kid.tag == f"{{{SVG_NS}}}animateMotion":
+                    x, y = re.match(r"M([\d.]+)[ ,]([\d.]+)", kid.get("path")).groups()
+                    el.set("transform", f"translate({x} {y})")
+                elif kid.tag != f"{{{SVG_NS}}}animateTransform":
+                    continue
+                el.remove(kid)
+    return ET.tostring(root, encoding="unicode")
+
+
 def save(theme, name, w, h, label, body, d):
     (OUT / theme).mkdir(parents=True, exist_ok=True)
-    (OUT / theme / f"{name}.svg").write_text(
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="{label}">'
-        f'<defs>{"".join(d.values())}</defs>{body}</svg>', encoding="utf-8")
+    svg = (f'<svg xmlns="{SVG_NS}" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="{label}">'
+           f'<defs>{"".join(d.values())}</defs>{body}</svg>')
+    (OUT / theme / f"{name}.svg").write_text(svg, encoding="utf-8")
+    if "<animate" in svg:
+        (OUT / theme / f"{name}-still.svg").write_text(still(svg), encoding="utf-8")
 
 
 def chip(d, cx, y, text, c, size=15, w=None):
@@ -358,7 +388,7 @@ def s_engine(d, c):
     out = P(line, LINE, 3) + go(line, 4, c, 7)
     for i, n in enumerate(steps):
         x = 96 + i * 136
-        out += P(star(x, 78, 27), c, 2, PANEL) + P(f"M{x - 9} 78l7 7l12-14", c, 3.5, inner=A("opacity", ".15;1;1;.15", 4, "0;.1;.8;1", i))
+        out += P(star(x, 78, 27), c, 2, PANEL) + P(f"M{x - 9} 78l7 7l12-14", c, 3.5, inner=A("opacity", "1;1;.15;1;1", 4, "0;.6;.7;.85;1", i))
         out += T(d, BOLD, x, 126, n, 15, INK, "middle")
     out += R(218, 146, 164, 34, BG, c, 17, 2) + R(234, 160, 16, 12, c, rx=3) + P("M237 160v-4a5 5 0 0 1 10 0v4", c, 2)
     return out + T(d, BOLD, 312, 169, "places no orders", 15, INK, "middle")
