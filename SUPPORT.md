@@ -1,3 +1,7 @@
+<p align="center"><picture><source media="(max-width: 600px) and (prefers-color-scheme: light)" srcset="assets/v3/light/banner-support-m.svg"><source media="(max-width: 600px)" srcset="assets/v3/dark/banner-support-m.svg"><source media="(prefers-color-scheme: light)" srcset="assets/v3/light/banner-support.svg"><img src="assets/v3/dark/banner-support.svg" width="100%" alt="Crypto support"></picture></p>
+
+<p align="center"><a href="https://github.com/aminshahsaheb">← Back to the profile</a></p>
+
 # Crypto Support
 
 This page lists personal cryptocurrency receiving addresses. Check the asset and network before sending. Transfers on public blockchains are generally irreversible.
