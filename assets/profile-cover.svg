@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="560" viewBox="0 0 1600 560" role="img" aria-labelledby="title desc">
+  <title id="title">Research, systems and evidence</title>
+  <desc id="desc">A restrained architectural composition with geometric rings, connected research nodes, a molecular structure, data bars and flowing lines.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#08111e"/>
+      <stop offset=".58" stop-color="#101e2b"/>
+      <stop offset="1" stop-color="#07111b"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f2d9a0"/>
+      <stop offset=".48" stop-color="#c59a57"/>
+      <stop offset="1" stop-color="#8f7048"/>
+    </linearGradient>
+    <linearGradient id="teal" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#3d7e78" stop-opacity="0"/>
+      <stop offset=".42" stop-color="#78b8a5" stop-opacity=".85"/>
+      <stop offset="1" stop-color="#3d7e78" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="halo">
+      <stop offset="0" stop-color="#d5aa64" stop-opacity=".18"/>
+      <stop offset="1" stop-color="#d5aa64" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#9bb0c2" stroke-opacity=".075" stroke-width="1"/>
+      <circle cx="0" cy="0" r="1" fill="#d5aa64" fill-opacity=".24"/>
+    </pattern>
+    <filter id="soft">
+      <feGaussianBlur stdDeviation="18"/>
+    </filter>
+  </defs>
+
+  <rect width="1600" height="560" fill="url(#bg)"/>
+  <rect width="1600" height="560" fill="url(#grid)"/>
+  <path d="M0 448H1600" stroke="#d3b27a" stroke-opacity=".22"/>
+  <path d="M0 470H1600" stroke="#87b3a5" stroke-opacity=".12"/>
+  <ellipse cx="820" cy="270" rx="520" ry="260" fill="url(#halo)"/>
+
+  <!-- Left: matter, molecular structure and measured signals -->
+  <g fill="none" stroke="#8eb8ac" stroke-width="1.5" stroke-opacity=".62">
+    <path d="M75 186L126 156L179 185L177 244L126 274L74 245Z"/>
+    <path d="M126 156L126 92M179 185L237 167M177 244L228 278M74 245L34 285"/>
+    <path d="M126 274L126 332M74 186L30 153"/>
+    <path d="M237 167L278 128L322 150L326 202L282 232L228 208"/>
+    <path d="M278 128L265 82M326 202L370 225"/>
+  </g>
+  <g fill="#d7b575">
+    <circle cx="75" cy="186" r="4"/><circle cx="126" cy="156" r="5"/><circle cx="179" cy="185" r="4"/>
+    <circle cx="177" cy="244" r="4"/><circle cx="126" cy="274" r="5"/><circle cx="74" cy="245" r="4"/>
+    <circle cx="237" cy="167" r="4"/><circle cx="278" cy="128" r="4"/><circle cx="322" cy="150" r="4"/>
+    <circle cx="326" cy="202" r="4"/><circle cx="282" cy="232" r="4"/>
+  </g>
+  <g fill="none" stroke="#c69d60" stroke-opacity=".46">
+    <circle cx="166" cy="182" r="144"/>
+    <circle cx="166" cy="182" r="164"/>
+    <path d="M18 182H350M166 22V344"/>
+  </g>
+  <g fill="none" stroke="url(#teal)" stroke-width="2">
+    <path d="M0 354C100 318 155 381 250 348S404 315 485 356"/>
+    <path d="M0 378C112 342 168 405 260 374S404 347 500 382" opacity=".7"/>
+    <path d="M0 401C110 372 180 426 274 400S409 379 520 405" opacity=".45"/>
+  </g>
+
+  <!-- Centre: architectural axis and geometric instrument -->
+  <g fill="none" stroke="url(#gold)" stroke-width="1.4">
+    <circle cx="828" cy="260" r="206" stroke-opacity=".5"/>
+    <circle cx="828" cy="260" r="174" stroke-opacity=".72"/>
+    <circle cx="828" cy="260" r="126" stroke-opacity=".68"/>
+    <path d="M828 30V488M590 260H1066" stroke-opacity=".38"/>
+    <path d="M660 260L828 104L996 260L828 416Z" stroke-width="2.2"/>
+    <path d="M710 260L828 151L946 260L828 369Z" stroke-opacity=".8"/>
+    <path d="M828 104V416M660 260H996" stroke-opacity=".6"/>
+    <path d="M744 260Q828 158 912 260Q828 362 744 260Z" stroke-opacity=".68"/>
+    <path d="M700 350Q828 470 956 350M700 170Q828 50 956 170" stroke-opacity=".35"/>
+  </g>
+  <g fill="#f1d8a1">
+    <circle cx="828" cy="104" r="5"/><circle cx="996" cy="260" r="4"/><circle cx="828" cy="416" r="5"/><circle cx="660" cy="260" r="4"/>
+    <circle cx="828" cy="260" r="8"/>
+  </g>
+  <circle cx="828" cy="260" r="46" fill="#d2a760" opacity=".10" filter="url(#soft)"/>
+  <path d="M828 74V446M642 260H1014" stroke="#f4e3bf" stroke-opacity=".2"/>
+
+  <!-- Right: connected systems and analytical traces -->
+  <g fill="none" stroke="#7ea99d" stroke-width="1.4" stroke-opacity=".72">
+    <path d="M1170 118L1240 81L1304 124L1370 82L1442 126L1510 92"/>
+    <path d="M1170 118L1192 190L1260 220L1324 176L1392 224L1460 184L1510 92"/>
+    <path d="M1240 81L1260 220M1304 124L1324 176M1370 82L1392 224M1442 126L1460 184"/>
+    <path d="M1138 286L1192 190L1260 220L1324 270L1392 224L1460 270L1534 232"/>
+  </g>
+  <g fill="#d6b273">
+    <circle cx="1170" cy="118" r="5"/><circle cx="1240" cy="81" r="4"/><circle cx="1304" cy="124" r="5"/>
+    <circle cx="1370" cy="82" r="4"/><circle cx="1442" cy="126" r="5"/><circle cx="1510" cy="92" r="4"/>
+    <circle cx="1192" cy="190" r="4"/><circle cx="1260" cy="220" r="5"/><circle cx="1324" cy="176" r="4"/>
+    <circle cx="1392" cy="224" r="5"/><circle cx="1460" cy="184" r="4"/><circle cx="1534" cy="232" r="4"/>
+  </g>
+  <g fill="none" stroke="#6fae9c" stroke-opacity=".66" stroke-width="1">
+    <path d="M1128 390C1195 360 1216 410 1273 384S1350 350 1400 378S1490 404 1600 350"/>
+    <path d="M1128 414C1195 384 1216 434 1273 408S1350 374 1400 402S1490 428 1600 374" opacity=".65"/>
+  </g>
+  <g fill="#79b5a2" fill-opacity=".7">
+    <rect x="1148" y="314" width="12" height="74" rx="2"/>
+    <rect x="1172" y="288" width="12" height="100" rx="2"/>
+    <rect x="1196" y="300" width="12" height="88" rx="2"/>
+    <rect x="1220" y="258" width="12" height="130" rx="2"/>
+    <rect x="1244" y="275" width="12" height="113" rx="2"/>
+  </g>
+  <g fill="none" stroke="url(#gold)" stroke-width="1.2" stroke-opacity=".7">
+    <path d="M1340 300C1395 230 1480 230 1536 300C1480 370 1395 370 1340 300Z"/>
+    <ellipse cx="1438" cy="300" rx="44" ry="98"/>
+    <ellipse cx="1438" cy="300" rx="98" ry="44"/>
+  </g>
+
+  <!-- Fine finishing lines -->
+  <path d="M36 28H1564" stroke="#d5b77e" stroke-opacity=".36"/>
+  <path d="M36 532H1564" stroke="#d5b77e" stroke-opacity=".36"/>
+  <circle cx="36" cy="28" r="3" fill="#d5b77e"/>
+  <circle cx="1564" cy="532" r="3" fill="#d5b77e"/>
+</svg>

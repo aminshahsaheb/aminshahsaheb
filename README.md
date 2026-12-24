@@ -1,169 +1,90 @@
-<div align="center">
-
-<img src="assets/profile-hero.gif?v=a27928c" alt="Architectural identity artwork: Build with intent. Verify with care." width="100%">
+<p align="center">
+  <img src="assets/profile-cover.svg" alt="A dark architectural composition with geometric structures, scientific diagrams and connected systems" width="100%">
+</p>
 
 <h1 align="center">Amin Shahsaheb</h1>
 
-<p align="center"><strong>Business systems · Digital products · Applied AI · Market research</strong></p>
+<p align="center"><strong>Independent Systems Builder & Researcher</strong></p>
 
-<p align="center">An independent builder working across strategy, architecture, products and evidence.</p>
+<p align="center">Software Products · Applied AI · Formal Methods · Evidence-led Research</p>
 
-<table>
-<tr>
-<td width="50%" align="center"><a href="https://biokart.ir/amin-shahsaheb"><img src="assets/link-biokart.svg?v=a27928c" alt="Open Amin Shahsaheb's digital business card" width="100%"></a></td>
-<td width="50%" align="center"><a href="https://github.com/aminshahsaheb?tab=repositories"><img src="assets/link-repositories.svg?v=a27928c" alt="View selected GitHub repositories" width="100%"></a></td>
-</tr>
-</table>
+<p align="center"><em>Turning complex questions into inspectable systems and reproducible evidence.</em></p>
 
-</div>
-
-<table>
-<tr>
-<td width="33%" align="center"><a href="#about"><img src="assets/nav-about.svg?v=a27928c" alt="About section" width="100%"></a></td>
-<td width="33%" align="center"><a href="#the-working-field"><img src="assets/nav-fields.svg?v=a27928c" alt="Working fields section" width="100%"></a></td>
-<td width="33%" align="center"><a href="#selected-work"><img src="assets/nav-projects.svg?v=a27928c" alt="Selected projects section" width="100%"></a></td>
-</tr>
-<tr>
-<td width="33%" align="center"><a href="#how-i-work"><img src="assets/nav-method.svg?v=a27928c" alt="Working method section" width="100%"></a></td>
-<td width="33%" align="center"><a href="#principles"><img src="assets/nav-principles.svg?v=a27928c" alt="Principles section" width="100%"></a></td>
-<td width="33%" align="center"><a href="#connect"><img src="assets/nav-connect.svg?v=a27928c" alt="Contact section" width="100%"></a></td>
-</tr>
-</table>
+<p align="center">
+  <a href="https://github.com/aminshahsaheb?tab=repositories">Public repositories</a>
+  ·
+  <a href="https://biokart.ir/amin-shahsaheb">Professional profile</a>
+</p>
 
 ---
 
-## About
+## Profile
 
-I work across business and technology. I turn complex questions into useful systems, digital products and evidence-led decisions.
+I work across product engineering and research. I build native software, business systems and human–AI tools. I also study scientific and institutional questions that need explicit methods, reproducible checks and honest limits.
 
-My work follows one principle:
+One standard connects this work: separate what exists, what has been tested, what the evidence supports, and what remains unknown.
 
-> **Build with intent. Verify with care.**
+## Portfolio
 
-I value clear thinking, useful design, sound engineering and honest reporting. I aim to make each system understandable, testable and useful.
+### 01 / Software and product engineering
 
----
+| Project | Focus | Current scope |
+|---|---|---|
+| [Notchly](https://github.com/aminshahsaheb/notchly) | A native macOS interface that extends the MacBook notch into an interactive surface for media, timers, files, apps and system activity. | v1.8.4 · macOS 14+ |
+| [ClearDesk](https://github.com/aminshahsaheb/cleardesk) | A small native macOS utility to hide and restore desktop icons, with optional widget control and automation links. | v1.5.0 · macOS 13+ |
+| [Vetro](https://github.com/aminshahsaheb/vetro) | Trackpad-edge controls for volume, display brightness, keyboard light and media. | v1.8.1 · macOS 13+ · Based on Brink by [MuhammadaliMS](https://github.com/MuhammadaliMS), with credit retained in the repository. |
+| [MarketFa Platform](https://github.com/aminshahsaheb/marketfa-platform) | An Iran-first, multi-industry business operations platform. Its model separates tenant identity, business profiles, capabilities and accounting boundaries. | Architecture and core implementation are in development. It is not ready for live financial records. |
+| [Homebrew Tap](https://github.com/aminshahsaheb/homebrew-tap) | Cask packaging and distribution support for ClearDesk. | Supporting release infrastructure. |
 
-## The working field
+### 02 / Human–AI systems and verification
 
-<img src="assets/profile-system-map.gif?v=a27928c" alt="Three distinct fields: Fānus, MarketFa and BTC Signal Lab" width="100%">
+**Fānus** is a research and engineering project about epistemic honesty, contextual continuity and human agency. Its architecture separates the canonical engine from the interfaces that use it.
 
-I work in three areas. Each has a different purpose and a clear boundary.
+| Repository | Role |
+|---|---|
+| [Fānus Living Seal](https://github.com/aminshahsaheb/Fanus-Living-Seal) | Canonical protocol, Python runtime, memory and evidence layers, and verification API. |
+| [Fānus App](https://github.com/aminshahsaheb/fanus-app) | User-facing conversation and contextual-continuity interface. |
+| [Fānus Presence](https://github.com/aminshahsaheb/fanus-presence) | Public experience, runtime observation and API gateway. |
+| [Fānus Blueprint](https://github.com/aminshahsaheb/fanus-blueprint) | An architecture and inspection surface. It distinguishes browser-real operations from demonstration behavior. |
+| [Fānus Verify — preregistered evaluation](https://github.com/aminshahsaheb/fanus-verify-prereg-eval) | A public, author-run evaluation on external data. The reported primary rule flagged 1 of 100 false-premise examples; the `sycophancy_risk` score had an AUC of 0.498. This is a task-specific negative result, not a third-party audit or a general measure of system quality. |
 
-- **Human–AI systems** — context, continuity, human agency and verification.
-- **Business software** — operations, workspaces and tools for different industries.
-- **Market research** — testable hypotheses, risk controls and reproducible evidence.
+The core repository reports 297 offline tests and a 40/50 development benchmark with author-assigned labels. These are engineering and development checks. They do not establish general model effectiveness. The separate evaluation report records its method, result and limitations.
 
-## Selected work
+### 03 / Research, formal methods and scientific analysis
 
-<img src="assets/profile-work-grid.gif?v=a27928c" alt="Visual overview of Fānus, MarketFa and BTC Signal Lab. Use the linked project cards below to open each project." width="100%">
+| Project | Research question | Current boundary |
+|---|---|---|
+| [FCF — Federated Coordination Fabric](https://github.com/aminshahsaheb/FCF) | How can independent people, organisations and agents coordinate commitments and resources without giving one coordinator local authority? | Research baseline. Its bounded TLA+ model has 17 checked cases, including 12 injected defects. Small-state model checking is not a proof of a real implementation or a security guarantee. |
+| [Polity Lab](https://github.com/aminshahsaheb/polity-lab) | What makes authority legitimate, transferable and correctable, and how do institutions distribute costs and rights? | Comparative foundations across selected cases in Japan, China and Iran. No constitution or final charter has been drafted. |
+| [Chemistry-to-Life](https://github.com/aminshahsaheb/chemistry-to-life) | How can interactions between chemical components lead to cooperation and major transitions? | A staged research programme. The current pre-registration is a draft; real QT45 read-level statistical analysis has not yet been completed. |
+| [Tesla369](https://github.com/aminshahsaheb/tesla369) | Which claims about Tesla, 3-6-9, Vortex Math and the Rodin coil survive mathematical, historical and physical checks? | A bilingual, evidence-graded dossier. The current protocol run is a rehearsal with an inconclusive result; the protocol is not frozen. |
+| [BTC Signal Lab](https://github.com/aminshahsaheb/btc-signal-lab) | Can market-timing and directional hypotheses pass pre-defined statistical, risk and forward-validation gates? | Research only. No strategy is established as profitable or independently validated. Current research protocols remain draft or not locked. |
+| [BTC Decision Engine](https://github.com/aminshahsaheb/btc-decision-engine) | Can public BTC/USDT market data support deterministic decision and risk reporting? | Version 0.3 is under development. It does not place orders and has no backtest, walk-forward or paper-trading evidence. |
 
-### 01 — Fānus · Human–AI systems
+## Working standards
 
-<a href="https://github.com/aminshahsaheb/Fanus-Living-Seal"><img src="assets/link-fanus.svg?v=a27928c" alt="Open the Fānus project" width="100%"></a>
+- **Define the question before the solution.** State scope, assumptions and success criteria.
+- **Keep boundaries explicit.** Separate interface, runtime, authority, data source and decision.
+- **Match claims to evidence.** A passing test, a bounded model check, a simulation and a real-world result are different kinds of evidence.
+- **Keep negative results visible.** Record failures, uncertainty, corrections and open questions.
+- **Preserve provenance.** Attribute source work and make important changes reviewable.
 
-A research and engineering project about honest, inspectable human–AI interaction.
+## Technical scope
 
-Fānus explores how useful context can continue across interactions without creating dependence. It separates the core protocol and engine from the experiences that use them.
+Technologies used across these repositories include:
 
-- **Living Seal** — protocol, research, runtime and verification foundation.
-- **Fānus App** — conversation and continuity experience.
-- **Fānus Presence** — public presence and runtime observation.
-- **Fānus Blueprint** — visual system architecture and inspection.
+- **Native software:** Swift, SwiftUI, AppKit, Rust and Tauri.
+- **Web and services:** TypeScript, React, Next.js, Python, FastAPI and NestJS.
+- **Data systems:** PostgreSQL, Firebase and Redis.
+- **Verification and analysis:** TLA+, pytest, Playwright, statistical testing and numerical modelling.
 
-**Guiding principle:** Continuity without captivity.
-
-<table>
-<tr>
-<td width="50%"><a href="https://github.com/aminshahsaheb/Fanus-Living-Seal"><img src="assets/link-fanus-core.svg?v=a27928c" alt="Open Living Seal repository" width="100%"></a></td>
-<td width="50%"><a href="https://github.com/aminshahsaheb/fanus-app"><img src="assets/link-fanus-app.svg?v=a27928c" alt="Open Fānus App repository" width="100%"></a></td>
-</tr>
-<tr>
-<td width="50%"><a href="https://github.com/aminshahsaheb/fanus-presence"><img src="assets/link-fanus-presence.svg?v=a27928c" alt="Open Fānus Presence repository" width="100%"></a></td>
-<td width="50%"><a href="https://github.com/aminshahsaheb/fanus-blueprint"><img src="assets/link-fanus-blueprint.svg?v=a27928c" alt="Open Fānus Blueprint repository" width="100%"></a></td>
-</tr>
-</table>
-
-### 02 — MarketFa · Business software
-
-<a href="https://github.com/aminshahsaheb/marketfa-platform"><img src="assets/link-marketfa.svg?v=a27928c" alt="Open the MarketFa project" width="100%"></a>
-
-A multi-industry business platform. A person should be able to select an occupation and use a workspace that reflects the needs of that business.
-
-The architecture aims to separate shared identity and tenant services from business-specific rules and workflows.
-
-**Current boundary:** Core tenant and identity administration work is present. Authentication-provider integration, browser login and recovery, accounting implementation, and industry-specific workflows are not complete. The project is not production-ready for live financial records.
-
-### 03 — BTC Signal Lab · Market research
-
-<a href="https://github.com/aminshahsaheb/btc-signal-lab"><img src="assets/link-btc-signal-lab.svg?v=a27928c" alt="Open the BTC Signal Lab project" width="100%"></a>
-
-A research workspace for testing Bitcoin market hypotheses. It separates movement timing, directional hypotheses, risk checks and execution validation.
-
-The project uses reproducible data handling, documented decisions and pre-defined evidence gates.
-
-**Current boundary:** No strategy is established as profitable or independently validated. Some research components remain drafts or historical artifacts. A statistical result or a passing engineering check is not proof of a trading edge.
+This list describes the project code. It is not a claim that every repository uses every tool.
 
 ---
 
-## How I work
-
-<img src="assets/profile-operating-system.gif?v=a27928c" alt="Five stages: understand, frame, design, build and verify" width="100%">
-
-1. **Understand** the problem, context and constraints.
-2. **Frame** the scope, users, assumptions and success criteria.
-3. **Design** the architecture, responsibilities and boundaries.
-4. **Build** in small, reviewable and testable steps.
-5. **Verify** the result, record evidence and revise the model.
-
-A finished interface does not prove that a system works. A passing test does not prove that a product has market fit. Each claim needs the right evidence.
-
-## Visual language
-
-<img src="assets/profile-signal.gif?v=a27928c" alt="Persian geometric construction beside a computational grid and signal trace" width="100%">
-
-I use Persian geometric proportion as a source of structure: symmetry, radial forms, measured spacing and connected patterns. I combine these ideas with grids, nodes and traces.
-
-The goal is not decoration. The visual system should make the underlying relationships easier to see.
-
-## Principles
-
-<img src="assets/profile-principles.svg?v=a27928c" alt="Five principles: truth before presentation, clear boundaries, human agency, evidence over assumption, and continuity without captivity." width="100%">
-
----
-
-## Connect
-
-A clear route for each kind of conversation. Choose the channel that fits your message.
-
-<img src="assets/profile-connect.gif?v=a27928c" alt="Visual overview of Instagram, WhatsApp, Telegram and the digital business card. Use the linked contact cards below to open each channel." width="100%">
-
-<table>
-<tr>
-<td width="50%"><a href="https://www.instagram.com/Amin_shahsaheb"><img src="assets/link-instagram.svg?v=a27928c" alt="Open Instagram profile @Amin_shahsaheb" width="100%"></a></td>
-<td width="50%"><a href="https://wa.me/989198818465"><img src="assets/link-whatsapp.svg?v=a27928c" alt="Start a WhatsApp chat with Amin Shahsaheb" width="100%"></a></td>
-</tr>
-<tr>
-<td width="50%"><a href="https://t.me/Kingsaheb"><img src="assets/link-telegram.svg?v=a27928c" alt="Open Telegram profile @Kingsaheb" width="100%"></a></td>
-<td width="50%"><a href="https://biokart.ir/amin-shahsaheb"><img src="assets/link-biokart.svg?v=a27928c" alt="Open Amin Shahsaheb's digital business card" width="100%"></a></td>
-</tr>
-</table>
-
-<div align="center">
-
-**Best Never Rest**
-
-<sub>Strategy → Architecture → Product → Evidence</sub>
-
-</div>
-
----
-
-## Crypto support
-
-Personal receiving addresses for Bitcoin, BNB and USDT on their exact networks: [Crypto support and network details](SUPPORT.md).
-
-[![Open Donatr](https://img.shields.io/badge/Donatr-All%20payment%20methods-6C5CE7?style=flat)](https://donatr.ee/aminshahsaheb)
-
-[![Buy Me a BitCoffee](https://img.shields.io/badge/Buy%20Me%20a%20BitCoffee-BTC%20only-f7931a?logo=bitcoin&logoColor=white&color=f7931a&style=flat)](https://buymeabitcoffee.vercel.app/btc/1ELzAYTXoqFDLeaxY6H6uTfDLCxfxNZZ3q?identifier=Amin+Shahsaheb)
-
+<p align="center">
+  <strong>Research with discipline. Build with intent. Verify with care.</strong>
+</p>
+<p align="center">
+  <sub>Portfolio reviewed 24 December 2026 · Each repository remains the source of truth for its own status.</sub>
+</p>
