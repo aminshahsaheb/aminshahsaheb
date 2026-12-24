@@ -1,320 +1,589 @@
-"""Builds every animated SVG on the profile. Text is converted to paths, so
-type renders identically on every device. Run: python scripts/build_profile.py"""
+"""Builds all profile artwork: dark + light themes, desktop + phone layouts.
+Type is converted to paths so it renders identically everywhere.
+Run: pip install fonttools uharfbuzz && python scripts/build_profile.py"""
 import math
+import random
 import urllib.request
 from pathlib import Path
 
+import uharfbuzz as hb
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.ttLib import TTFont
 
-OUT = Path(__file__).resolve().parents[1] / "assets" / "v2"
+OUT = Path(__file__).resolve().parents[1] / "assets" / "v3"
 FONTS = "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/"
 
-# Palette: Persian tilework. One glaze per branch of work.
-NIGHT, PANEL, LINE, IVORY, MUTED = "#0B1526", "#111F36", "#24375A", "#F3EEE2", "#9DAAC0"
-LAPIS, GOLD, TURQ, CORAL = "#7596FF", "#E9B44C", "#3FC5B7", "#EC8070"
+# Persian tile glazes: night glaze for dark mode, porcelain for light mode.
+THEMES = {
+    "dark": dict(BG="#0B1526", PANEL="#111F36", LINE="#263A60", INK="#F3EEE2", MUTED="#9DAAC0",
+                 APPS="#7B9AFF", FANUS="#E9B44C", BIZ="#3FC5B7", RES="#EC8070", PINK="#E58AB8", GREEN="#63C794"),
+    "light": dict(BG="#F8FAFD", PANEL="#EAF0F9", LINE="#C9D5E9", INK="#0F1D3A", MUTED="#4C5B78",
+                  APPS="#3457C9", FANUS="#9A6708", BIZ="#0C7A6F", RES="#B94434", PINK="#B03E75", GREEN="#1F7A4B"),
+}
+K = math.cos(math.pi / 4) / math.cos(math.pi / 8)  # exact inner radius of two interlaced squares
 
 
+# ---------------------------------------------------------------- type
 class Font:
     def __init__(self, path, key):
         local = Path("/tmp") / Path(path).name
         if not local.exists():
-            urllib.request.urlretrieve(FONTS + path, local)
-        f = TTFont(local)
-        self.key, self.cmap, self.glyphs = key, f.getBestCmap(), f.getGlyphSet()
-        self.upm = f["head"].unitsPerEm
+            urllib.request.urlretrieve(FONTS + path.replace("[", "%5B").replace("]", "%5D"), local)
+        self.tt = TTFont(local)
+        self.hb = hb.Font(hb.Face(local.read_bytes()))
+        self.key, self.gs, self.upm = key, self.tt.getGlyphSet(), self.tt["head"].unitsPerEm
+
+    def shape(self, s):
+        buf = hb.Buffer()
+        buf.add_str(s)
+        buf.guess_segment_properties()
+        hb.shape(self.hb, buf)
+        return list(zip(buf.glyph_infos, buf.glyph_positions))
 
     def width(self, s, size):
-        return sum(self.glyphs[self.cmap[ord(c)]].width for c in s) * size / self.upm
-
-    def draw(self, defs, x, y, s, size, fill, anchor="start"):
-        w = self.width(s, size)
-        x -= w / 2 if anchor == "middle" else w if anchor == "end" else 0
-        cur, uses = 0, []
-        for c in s:
-            name = self.cmap[ord(c)]
-            gid = f"{self.key}{ord(c)}"
-            if gid not in defs:
-                pen = SVGPathPen(self.glyphs)
-                self.glyphs[name].draw(pen)
-                defs[gid] = f'<path id="{gid}" d="{pen.getCommands()}"/>'
-            uses.append(f'<use href="#{gid}" x="{cur}"/>')
-            cur += self.glyphs[name].width
-        k = size / self.upm
-        return f'<g fill="{fill}" transform="translate({x:.1f} {y}) scale({k:.5f} {-k:.5f})">{"".join(uses)}</g>'
+        return sum(p.x_advance for _, p in self.shape(s)) * size / self.upm
 
 
 SERIF = Font("marcellus/Marcellus-Regular.ttf", "s")
 SANS = Font("firasans/FiraSans-Regular.ttf", "r")
 BOLD = Font("firasans/FiraSans-Medium.ttf", "m")
+FARSI = Font("vazirmatn/Vazirmatn[wght].ttf", "f")
 
 
-def svg(name, w, h, label, body, defs):
-    (OUT / name).write_text(
+def T(d, font, x, y, s, size, fill, anchor="start", maxw=None):
+    w = font.width(s, size)
+    if maxw and w > maxw:
+        raise ValueError(f"text too wide ({w:.0f}>{maxw}): {s}")
+    x -= w / 2 if anchor == "middle" else w if anchor == "end" else 0
+    cur, uses = 0, []
+    for info, pos in font.shape(s):
+        gid = f"{font.key}{info.codepoint}"
+        if gid not in d:
+            pen = SVGPathPen(font.gs)
+            font.gs[font.tt.getGlyphName(info.codepoint)].draw(pen)
+            d[gid] = f'<path id="{gid}" d="{pen.getCommands()}"/>'
+        uses.append(f'<use href="#{gid}" x="{cur + pos.x_offset}" y="{pos.y_offset}"/>')
+        cur += pos.x_advance
+    k = size / font.upm
+    return f'<g fill="{fill}" transform="translate({x:.1f} {y}) scale({k:.5f} {-k:.5f})">{"".join(uses)}</g>'
+
+
+# ---------------------------------------------------------------- shapes and motion
+def R(x, y, w, h, fill="none", stroke="none", rx=8, sw=1.5, extra="", inner=""):
+    return (f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{rx}" fill="{fill}" stroke="{stroke}" '
+            f'stroke-width="{sw}" {extra}>{inner}</rect>')
+
+
+def C(x, y, r, fill="none", stroke="none", sw=1.5, extra="", inner=""):
+    return f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r}" fill="{fill}" stroke="{stroke}" stroke-width="{sw}" {extra}>{inner}</circle>'
+
+
+def P(d, stroke, sw=1.5, fill="none", extra="", inner=""):
+    return (f'<path d="{d}" fill="{fill}" stroke="{stroke}" stroke-width="{sw}" stroke-linecap="round" '
+            f'stroke-linejoin="round" {extra}>{inner}</path>')
+
+
+def A(attr, values, dur, times=None, begin=0):
+    t = f' keyTimes="{times}"' if times else ""
+    return f'<animate attributeName="{attr}" values="{values}" dur="{dur}s" begin="{-begin}s"{t} repeatCount="indefinite"/>'
+
+
+def G(body, inner="", extra=""):
+    return f"<g {extra}>{inner}{body}</g>"
+
+
+def spin(cx, cy, dur, back=False):
+    return (f'<animateTransform attributeName="transform" type="rotate" from="0 {cx} {cy}" '
+            f'to="{-360 if back else 360} {cx} {cy}" dur="{dur}s" repeatCount="indefinite"/>')
+
+
+def go(path, dur, fill, r=5, begin=0):
+    return f'<circle r="{r}" fill="{fill}"><animateMotion path="{path}" dur="{dur}s" begin="{-begin}s" repeatCount="indefinite"/></circle>'
+
+
+def star(cx, cy, r, rot=0):
+    pts = [(r if i % 2 == 0 else r * K, math.radians(i * 22.5 + rot - 90)) for i in range(16)]
+    return "M" + "L".join(f"{cx + q * math.cos(a):.1f} {cy + q * math.sin(a):.1f}" for q, a in pts) + "Z"
+
+
+def grad(d, gid, a, b, vertical=False, oa=1, ob=1):
+    axis = 'x2="0" y2="1"' if vertical else 'x2="1" y2="1"'
+    d[gid] = (f'<linearGradient id="{gid}" x1="0" y1="0" {axis}><stop offset="0" stop-color="{a}" stop-opacity="{oa}"/>'
+              f'<stop offset="1" stop-color="{b}" stop-opacity="{ob}"/></linearGradient>')
+    return f"url(#{gid})"
+
+
+def glow(d, gid, c, o=.35):
+    d[gid] = f'<radialGradient id="{gid}"><stop offset="0" stop-color="{c}" stop-opacity="{o}"/><stop offset="1" stop-color="{c}" stop-opacity="0"/></radialGradient>'
+    return f"url(#{gid})"
+
+
+def tiles(d, gid, c, size=56, o=.16):
+    """Star-and-cross tiling: stars whose points touch leave crosses between them."""
+    d[gid] = (f'<pattern id="{gid}" width="{size}" height="{size}" patternUnits="userSpaceOnUse">'
+              f'<path d="{star(size / 2, size / 2, size / 2)}" fill="none" stroke="{c}" stroke-opacity="{o}"/></pattern>')
+    return f"url(#{gid})"
+
+
+def save(theme, name, w, h, label, body, d):
+    (OUT / theme).mkdir(parents=True, exist_ok=True)
+    (OUT / theme / f"{name}.svg").write_text(
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="{label}">'
-        f'<defs>{"".join(defs.values())}</defs>{body}</svg>', encoding="utf-8")
+        f'<defs>{"".join(d.values())}</defs>{body}</svg>', encoding="utf-8")
 
 
-def star(cx, cy, R, r, rot=0):
-    """Eight-pointed star (two interlaced squares), the motif shared by every asset."""
-    pts = [(R if i % 2 == 0 else r, math.radians(i * 22.5 + rot - 90)) for i in range(16)]
-    return "M" + "L".join(f"{cx + d * math.cos(a):.1f} {cy + d * math.sin(a):.1f}" for d, a in pts) + "Z"
+def chip(d, cx, y, text, c, size=15, w=None):
+    w = w or BOLD.width(text, size) + 22
+    return R(cx - w / 2, y, w, size + 13, PANEL, c, (size + 13) / 2) + T(d, BOLD, cx, y + size + 4, text, size, INK, "middle")
 
 
-def frame(w, h, c):
-    return (f'<rect x="1" y="1" width="{w-2}" height="{h-2}" rx="20" fill="{NIGHT}" stroke="{LINE}" stroke-width="2"/>'
-            f'<path d="{star(w-34, 34, 15, 11)}" fill="none" stroke="{c}" stroke-width="1.5"/>')
+# ---------------------------------------------------------------- project scenes (600 x 184)
+def s_notchly(d, c):
+    wall = grad(d, "wall", "#4C63D9", "#B0569C")
+    out = R(92, 10, 416, 174, wall, LINE, 16) + R(92, 10, 416, 18, "#000", extra='opacity=".28"', rx=9)
+    out += "".join(C(108 + i * 13, 19, 3, "#fff", extra='opacity=".7"') for i in range(3))
+    k = "0;.7;.8;.92;1"
+    island = R(250, 10, 100, 24, "#05070C", rx=14, inner=A("x", "150;150;250;250;150", 6, k) + A("width", "300;300;100;100;300", 6, k) + A("height", "132;132;24;24;132", 6, k))
+    inner = R(168, 46, 46, 46, grad(d, "art", "#FFB061", "#E4457E"), rx=10)
+    inner += R(226, 52, 104, 8, "#fff", rx=4) + R(226, 68, 70, 6, "#8C93A6", rx=3)
+    inner += R(226, 84, 120, 4, "#333A4D", rx=2) + R(226, 84, 20, 4, "#fff", rx=2, inner=A("width", "20;120", 6))
+    for i in range(6):
+        h = [12, 24, 16, 28, 18, 10][i]
+        inner += R(368 + i * 10, 68 - h / 2, 5, h, "#FF86B0", rx=2,
+                   inner=A("height", f"{h};6;{h}", 0.9 + i * .13) + A("y", f"{68 - h / 2};65;{68 - h / 2}", 0.9 + i * .13))
+    inner += "".join(R(170 + i * 46, 104, 28, 28, col, rx=8) for i, col in enumerate(["#4C7BF0", "#38C172", "#FF9F43", "#EF4F7A", "#9B6BF2", "#2BB8D6"]))
+    return out + island + G(inner, A("opacity", "1;1;0;0;1", 6, "0;.66;.7;.95;1"))
 
 
-def anim(tag, attr, values, dur, begin=0, extra=""):
-    return f'<{tag} {extra}><animate attributeName="{attr}" values="{values}" dur="{dur}s" begin="{begin}s" repeatCount="indefinite"/></{tag}>'
+def s_cleardesk(d, c):
+    out = R(92, 10, 416, 174, grad(d, "desk", "#1C2458", "#5A2E73"), LINE, 16)
+    icons = ""
+    for j in range(2):
+        for i in range(4):
+            x, y = 118 + i * 58, 32 + j * 70
+            if (i + j) % 2:
+                icons += P(f"M{x + 4} {y}h22l10 10v32h-32z", "none", 0, "#E9EEF8") + "".join(R(x + 10, y + 18 + n * 7, 18, 3, "#9AA6C4", rx=1) for n in range(3))
+            else:
+                icons += R(x, y + 4, 16, 8, "#7FC4F5", rx=3) + R(x, y + 9, 38, 30, "#59ADEB", rx=5) + R(x, y + 16, 38, 23, "#86CBF7", rx=5)
+            icons += R(x + 4, y + 49, 28, 4, "#FFFFFF", rx=2, extra='opacity=".55"')
+    out += G(icons, A("opacity", "1;1;0;0;1", 5, "0;.3;.38;.88;1"))
+    orb = grad(d, "orb", "#B7A6FF", "#4B45C6", True)
+    ripple = C(430, 97, 34, "none", "#fff", 2, inner=A("r", "34;34;80;80", 5, "0;.3;.48;1") + A("opacity", "0;.9;0;0", 5, "0;.3;.48;1"))
+    out += ripple + C(430, 97, 44, glow(d, "og", "#C9BBFF", .8)) + C(430, 97, 34, orb, "#E6E0FF", 2)
+    out += P("M411 97q19-22 38 0q-19 22-38 0z", "#fff", 3) + C(430, 97, 6, "#fff")
+    out += P("M415 112L447 80", "#fff", 3.5, inner=A("opacity", "0;0;1;1;0", 5, "0;.3;.38;.88;1"))
+    return out + P("M408 84q8-16 26-18", "#fff", 3, extra='opacity=".7"')
 
 
-def dot(x, y, r, c, values=None, dur=3, begin=0):
-    a = f'cx="{x:.1f}" cy="{y:.1f}" r="{r}" fill="{c}"'
-    return anim("circle", "opacity", values, dur, begin, a) if values else f"<circle {a}/>"
+def s_vetro(d, c):
+    out = R(170, 16, 260, 160, PANEL, LINE, 24, 2)
+    edges = [("Volume", APPS, 422, 40, 6, 112, 474, 100), ("Light", FANUS, 172, 40, 6, 112, 126, 100),
+             ("Keys", "#8B5CF6", 210, 18, 180, 6, 300, 14), ("Media", PINK, 210, 168, 180, 6, 300, 162)]
+    for i, (name, col, x, y, w, h, tx, ty) in enumerate(edges):
+        a = A("opacity", ".3;1;.3;.3;.3", 8, "0;.12;.25;.6;1", i * 2)
+        cx, cy = x + w / 2, y + h / 2
+        out += G(f'<ellipse cx="{cx}" cy="{cy}" rx="{max(w, 40) * .75}" ry="{max(h, 40) * .75}" fill="{glow(d, "v%d" % i, col, .55)}"/>' + R(x, y, w, h, col, rx=3), a)
+        if i < 2:
+            out += T(d, BOLD, tx, ty + 6, name, 17, col, "middle")
+        else:
+            out += T(d, BOLD, tx, 46 if i == 2 else 154, name, 15, col, "middle")
+    finger = C(408, 130, 13, INK, extra='opacity=".9"', inner=A("cy", "134;58;58;134", 4, "0;.45;.6;1"))
+    hud = R(232, 76, 136, 34, BG, LINE, 17) + P("M247 89h5l7-6v20l-7-6h-5z", "#4E9BFF", 1.5, "#4E9BFF")
+    hud += R(270, 90, 84, 6, LINE, rx=3) + R(270, 90, 22, 6, "#4E9BFF", rx=3, inner=A("width", "18;80;80;18", 4, "0;.45;.6;1"))
+    return out + finger + hud
 
 
-def box(x, y, w, h, c, rx=8, fill="none", sw=2):
-    return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{rx}" fill="{fill}" stroke="{c}" stroke-width="{sw}"/>'
+def s_tap(d, c):
+    out = R(60, 24, 344, 144, "#0A0F1C", LINE, 14)
+    out += "".join(C(82 + i * 17, 44, 5, col) for i, col in enumerate(["#FF5F57", "#FEBC2E", "#28C840"])) + P("M60 62H404", "#27324A")
+    d["type"] = f'<clipPath id="type"><rect x="78" y="76" height="30" width="300">{A("width", "300;300;0;300;300", 6, "0;.45;.47;.8;1")}</rect></clipPath>'
+    out += G(T(d, SANS, 80, 97, "$ brew install --cask cleardesk", 20, "#F3EEE2"), extra='clip-path="url(#type)"')
+    done = P("M82 130l7 7 13-14", "#4FD18B", 3.5) + T(d, SANS, 112, 137, "cleardesk was installed", 18, "#4FD18B")
+    out += G(done, A("opacity", "1;1;0;0;1;1", 6, "0;.45;.47;.8;.85;1"))
+    box = P("M452 80l44-22l44 22v52l-44 22l-44-22z", c, 2.5, PANEL) + P("M452 80l44 22l44-22M496 102v52", c, 2.5)
+    orb = C(496, 34, 17, grad(d, "orb", "#B7A6FF", "#4B45C6", True), "#E6E0FF", 2, inner=A("cy", "26;26;80;80;26", 6, "0;.4;.56;.96;1")) 
+    return out + P("M414 106h22m-8-8l8 8l-8 8", c, 3) + orb + box
 
 
-def path(d, c, sw=2, extra=""):
-    return f'<path d="{d}" fill="none" stroke="{c}" stroke-width="{sw}" stroke-linecap="round" {extra}/>'
+def lantern(d, c, x, y, s=1.0):
+    flame = P("M0 -22C12 -4 14 8 0 16C-14 8 -12 -4 0 -22Z", "none", 0, "#FFC65C",
+              inner=A("d", "M0 -22C12 -4 14 8 0 16C-14 8 -12 -4 0 -22Z;M3 -27C10 -6 15 8 0 16C-13 8 -13 -6 3 -27Z;M-2 -20C12 -2 13 9 0 16C-15 8 -10 -2 -2 -20Z;M0 -22C12 -4 14 8 0 16C-14 8 -12 -4 0 -22Z", 1.6))
+    body = C(0, 0, 92, glow(d, "lg", "#FFC65C", .5), extra='opacity=".8"', inner=A("opacity", ".6;1;.75;.95;.6", 3.2))
+    body += P("M0 -84V-70", c, 2) + C(0, -63, 7, "none", c, 2.5)
+    body += P("M-30 -36Q-28 -54 0 -56Q28 -54 30 -36Z", c, 2.5, PANEL)
+    body += P("M-30 -36L-40 -2L-26 38H26L40 -2L30 -36Z", c, 2.5) + P("M-14 -36L-18 -2L-12 38M14 -36L18 -2L12 38M-40 -2H40", c, 1, extra='opacity=".55"')
+    body += flame + P("M0 -6C5 2 6 7 0 12C-6 7 -5 2 0 -6Z", "none", 0, "#FFF4D6")
+    body += P("M-32 38H32L24 50H-24Z", c, 2.5, PANEL) + P("M0 50v8", c, 3) + C(0, 62, 4, c)
+    return f'<g transform="translate({x} {y}) scale({s})">{body}</g>'
 
 
-def travel(d, c, dur, begin=0, r=6):
-    return f'<circle r="{r}" fill="{c}"><animateMotion path="{d}" dur="{dur}s" begin="{begin}s" repeatCount="indefinite"/></circle>'
-
-
-def draw_on(d, c, dur=5, sw=3):
-    return (f'<path d="{d}" fill="none" stroke="{c}" stroke-width="{sw}" pathLength="100" stroke-dasharray="100">'
-            f'<animate attributeName="stroke-dashoffset" values="0;0;100;0" keyTimes="0;.45;.46;1" dur="{dur}s" repeatCount="indefinite"/></path>')
-
-
-# ---- one illustration per project, drawn in a 600 x 180 stage ----------------
-def a_notchly(c, t):
-    grow = lambda attr, v: f'<animate attributeName="{attr}" values="{v}" keyTimes="0;.6;.75;.9;1" dur="5s" repeatCount="indefinite"/>'
-    island = (f'<rect y="12" rx="18" fill="#000" stroke="{c}" stroke-width="2" x="240" width="120" height="30">'
-              f'{grow("x","150;150;240;240;150")}{grow("width","300;300;120;120;300")}{grow("height","110;110;30;30;110")}</rect>')
-    inner = f'<g>{"".join(box(190+i*58, 66, 40, 40, "none", 10, col) for i, col in enumerate([LAPIS, CORAL, GOLD, TURQ]))}' \
-            f'<animate attributeName="opacity" values="1;1;0;0;1" keyTimes="0;.55;.62;.95;1" dur="5s" repeatCount="indefinite"/></g>'
-    return box(90, 12, 420, 154, LINE, 14) + island + inner
-
-
-def a_cleardesk(c, t):
-    icons = "".join(box(80 + i * 62, 28 + j * 66, 34, 42, c, 6) for i in range(5) for j in range(2))
-    return (anim("g", "opacity", "1;1;0;0;1", 4).replace("</g>", icons + "</g>")
-            + f'<circle cx="465" cy="92" r="46" fill="{c}" opacity=".25"/>'
-            + anim("circle", "r", "30;30;38;30;30", 4, 0, f'cx="465" cy="92" r="30" fill="{c}"')
-            + path("M446 92q19-22 38 0q-19 22-38 0z", IVORY, 3) + dot(465, 92, 6, IVORY))
-
-
-def a_vetro(c, t):
-    edges = [(215, 14, 170, 8, "#B48CFF"), (447, 42, 8, 100, "#5AA9FF"), (215, 162, 170, 8, "#FF7FB0"), (145, 42, 8, 100, "#F5C45A")]
-    glow = "".join(anim("rect", "opacity", ".15;1;.15;.15;.15", 4.8, i * 1.2, f'x="{x}" y="{y}" width="{w}" height="{h}" rx="4" fill="{col}" opacity=".15"')
-                   for i, (x, y, w, h, col) in enumerate(edges))
-    return box(140, 10, 320, 164, LINE, 24, PANEL) + glow + travel("M451 135V50V135", IVORY, 3, r=11)
-
-
-def a_tap(c, t):
-    cask = f'<g>{box(405, 66, 74, 62, c, 10, PANEL)}{path("M405 88h74M442 66v22", c)}' \
-           f'<animateTransform attributeName="transform" type="translate" values="0 -40;0 14;0 14" keyTimes="0;.4;1" dur="3.5s" repeatCount="indefinite"/></g>'
-    return (box(70, 40, 270, 104, LINE, 12, PANEL) + dot(92, 60, 5, CORAL) + dot(110, 60, 5, GOLD) + dot(128, 60, 5, TURQ)
-            + BOLD.draw(t, 92, 112, "brew install cleardesk", 22, IVORY) + path("M350 92h42m-12-10 12 10-12 10", c, 3) + cask)
-
-
-def a_lantern(c, t):
-    halo = anim("circle", "r", "58;82;58", 4, 0, f'cx="300" cy="90" r="58" fill="{c}" opacity=".12"')
-    spin = (f'<g>{path(star(300, 90, 62, 46), c, 2)}<animateTransform attributeName="transform" type="rotate" '
-            f'from="0 300 90" to="360 300 90" dur="40s" repeatCount="indefinite"/></g>')
-    return halo + spin + path(star(300, 90, 34, 24, 22.5), IVORY, 1.5) + dot(300, 90, 11, c, "1;.45;1", 4)
-
-
-def a_chat(c, t):
-    return (box(130, 24, 230, 52, LINE, 22, PANEL) + path("M156 50h150", MUTED, 6)
-            + box(240, 96, 230, 58, c, 24, PANEL) + "".join(dot(325 + i * 30, 125, 7, c, ".2;1;.2", 1.4, i * .25) for i in range(3)))
-
-
-def a_presence(c, t):
-    rings = "".join(f'<circle cx="300" cy="90" r="12" fill="none" stroke="{c}" stroke-width="2">'
-                    f'<animate attributeName="r" values="12;150" dur="4.5s" begin="{i*1.5}s" repeatCount="indefinite"/>'
-                    f'<animate attributeName="opacity" values="1;0" dur="4.5s" begin="{i*1.5}s" repeatCount="indefinite"/></circle>' for i in range(3))
-    return rings + dot(300, 90, 11, c)
-
-
-def a_blueprint(c, t):
-    grid = "".join(path(f"M{x} 12V170", LINE, 1) for x in range(120, 500, 36)) + "".join(path(f"M110 {y}H490", LINE, 1) for y in range(20, 170, 30))
-    return grid + draw_on("M156 50h108v60H156zM264 80h72M336 50h108v60H336zM390 110v40H210v-40", c)
-
-
-def a_prereg(c, t):
-    grid = "".join(dot(196 + i % 20 * 11, 36 + i // 20 * 24, 4, LINE if i != 47 else c) for i in range(100))
-    ring = anim("circle", "r", "7;15;7", 2, 0, f'cx="273" cy="84" r="9" fill="none" stroke="{c}" stroke-width="2"')
-    return grid + ring + BOLD.draw(t, 300, 166, "1 of 100 flagged", 20, IVORY, "middle")
-
-
-def a_market(c, t):
-    spots = [(130, 36), (130, 144), (470, 36), (470, 144)]
-    wires = "".join(path(f"M300 90L{x} {y}", LINE) + travel(f"M300 90L{x} {y}", c, 2.8, i * .7, 5) for i, (x, y) in enumerate(spots))
-    mods = "".join(box(x - 42, y - 22, 84, 44, c, 8, PANEL) for x, y in spots)
-    return wires + mods + box(250, 56, 100, 68, c, 12, PANEL) + BOLD.draw(t, 300, 97, "core", 22, IVORY, "middle")
-
-
-def a_signal(c, t):
-    line = "M80 130L120 112L150 124L190 80L225 96L262 62L300 90L338 74L372 110L410 70L448 84L520 36"
-    return (path("M80 160H520", LINE) + path("M338 18V160", GOLD, 2, 'stroke-dasharray="6 7"') + draw_on(line, c, 6)
-            + BOLD.draw(t, 346, 32, "registered first", 17, GOLD))
-
-
-def a_engine(c, t):
-    out = ""
-    for i, word in enumerate(["data valid", "risk check", "journal"]):
-        y = 24 + i * 52
-        out += box(150, y, 300, 40, LINE, 10, PANEL) + SANS.draw(t, 170, y + 27, word, 19, IVORY)
-        out += anim("path", "opacity", "0;1;1;0", 4.5, i * .5, f'd="M408 {y+21}l8 8 16-17" fill="none" stroke="{c}" stroke-width="4" opacity="0"')
+def s_lantern(d, c):
+    out = lantern(d, c, 300, 98, 1.06)
+    for i, (name, x, y) in enumerate([("truth", 112, 36), ("evidence", 112, 136), ("flattery", 488, 36), ("memory", 488, 136)]):
+        path = f"M{x + (48 if x < 300 else -48)} {y + 14}Q{300} {y + 14} 300 98"
+        out += P(path, LINE, 1.5, extra='stroke-dasharray="3 6"') + go(path, 3.2, c, 4, i * .8) + chip(d, x, y, name, c, 16, 96)
     return out
 
 
-def a_fcf(c, t):
-    a, b, d = (170, 140), (300, 36), (430, 140)
-    loop = f"M{a[0]} {a[1]}L{b[0]} {b[1]}L{d[0]} {d[1]}Z"
-    return path(loop, LINE, 3) + "".join(box(x - 24, y - 24, 48, 48, c, 24, PANEL) for x, y in (a, b, d)) + travel(loop, c, 5, r=9)
-
-
-def a_polity(c, t):
-    cols = "".join(path(f"M{x} 62V142", c, 14) for x in (200, 250, 300, 350, 400))
-    baton = "".join(dot(x, 42, 7, c, ".15;1;.15;.15;.15", 5, i) for i, x in enumerate((200, 250, 300, 350, 400)))
-    return path("M170 62H430M170 146H430M150 164H450", IVORY, 3) + cols + baton
-
-
-def a_cells(c, t):
-    import random
-    rnd = random.Random(7)
+def s_chat(d, c):
     out = ""
-    for i in range(22):
-        sx, sy = rnd.randint(90, 510), rnd.randint(14, 166)
-        r, ang = 44 * math.sqrt(rnd.random()), rnd.random() * 6.283
-        tx, ty = 300 + r * math.cos(ang), 90 + r * math.sin(ang)
-        out += (f'<circle r="5" fill="{c if i % 4 else IVORY}"><animate attributeName="cx" values="{sx};{tx:.0f};{tx:.0f};{sx}" keyTimes="0;.4;.8;1" dur="7s" repeatCount="indefinite"/>'
-                f'<animate attributeName="cy" values="{sy};{ty:.0f};{ty:.0f};{sy}" keyTimes="0;.4;.8;1" dur="7s" repeatCount="indefinite"/></circle>')
-    return out + anim("circle", "opacity", "0;0;1;1;0", 7, 0, f'cx="300" cy="90" r="62" fill="none" stroke="{c}" stroke-width="3" opacity="0"')
+    for x, name in [(62, "session one"), (332, "session two")]:
+        out += R(x, 14, 206, 150, PANEL, LINE, 16) + T(d, SANS, x + 103, 182, name, 14, MUTED, "middle")
+    out += R(78, 32, 122, 30, BG, LINE, 14) + R(92, 44, 88, 6, MUTED, rx=3) + R(132, 74, 122, 30, BG, c, 14) + R(146, 86, 90, 6, c, rx=3)
+    out += R(348, 32, 122, 30, BG, LINE, 14) + R(362, 44, 70, 6, MUTED, rx=3) + R(410, 74, 112, 30, BG, c, 14)
+    out += "".join(C(448 + i * 18, 89, 4.5, c, inner=A("opacity", ".2;1;.2", 1.3, begin=i * .22)) for i in range(3))
+    path = "M165 136C240 96 360 96 435 136"
+    out += P(path, c, 1.5, extra='stroke-dasharray="4 6"')
+    seal = P(star(0, 0, 17), c, 2, BG) + C(0, 0, 4, c)
+    return out + f'<g>{seal}<animateMotion path="{path}" dur="4s" repeatCount="indefinite"/></g>'
 
 
-def a_mod9(c, t):
-    p = {n: (300 + 70 * math.sin(n * math.tau / 9), 92 - 70 * math.cos(n * math.tau / 9)) for n in range(1, 10)}
-    line = lambda seq: "M" + "L".join(f"{p[n][0]:.1f} {p[n][1]:.1f}" for n in seq)
-    nums = "".join(dot(*p[n], 11, PANEL) + BOLD.draw(t, p[n][0], p[n][1] + 6, str(n), 17, IVORY, "middle") for n in p)
-    return draw_on(line([1, 2, 4, 8, 7, 5, 1]), c, 7, 2) + path(line([3, 6]), GOLD) + nums
+def s_presence(d, c):
+    out = R(72, 14, 456, 164, PANEL, LINE, 16)
+    out += "".join(chip(d, 140 + i * 118, 28, n, c, 14, 104) for i, n in enumerate(["/", "/presence", "/api/v1"]))
+    d["ecg"] = '<clipPath id="ecg"><rect x="90" y="66" width="270" height="96"/></clipPath>'
+    beat = "h40l10-8l10 8h14l8 22l12-56l12 48l8-14h21"
+    wave = P("M90 122" + beat * 4, c, 2.5)
+    move = '<animateTransform attributeName="transform" type="translate" from="0 0" to="-135 0" dur="2.4s" repeatCount="indefinite"/>'
+    out += G(G(wave, move), extra='clip-path="url(#ecg)"')
+    for i in range(3):
+        out += C(448, 114, 10, "none", c, 2, inner=A("r", "10;52", 3, begin=i) + A("opacity", "1;0", 3, begin=i))
+    return out + C(448, 114, 36, glow(d, "pg", c, .5)) + C(448, 114, 10, c)
 
 
-# slug, title, colour, art, two description lines, stack, status
+def s_blueprint(d, c):
+    out = R(72, 10, 456, 174, "none", LINE, 14)
+    out += "".join(P(f"M{x} 10V184", LINE, .6) for x in range(100, 528, 28)) + "".join(P(f"M72 {y}H528", LINE, .6) for y in range(38, 184, 28))
+    for i, n in enumerate(["architecture", "state", "api", "ledger"]):
+        x = 134 + i * 110
+        out += R(x - 50, 20, 100, 26, BG, LINE, 7) + R(x - 50, 20, 100, 26, "none", c, 7, 2, inner=A("opacity", "1;0;0;0", 8, "0;.25;.6;1", i * 2)) + T(d, SANS, x, 38, n, 14, INK, "middle")
+    wires = "M300 92V112M170 134V112H430V134"
+    out += P(wires, c, 2, extra='pathLength="100" stroke-dasharray="100"', inner=A("stroke-dashoffset", "0;0;100;0", 6, "0;.6;.61;1"))
+    for x, y, n in [(300, 62, "core"), (170, 134, "presence"), (430, 134, "blueprint")]:
+        out += R(x - 62, y, 124, 32, BG, c, 6, 2) + T(d, BOLD, x, y + 21, n, 16, INK, "middle")
+    cur = C(0, 0, 13, "none", INK, 2) + P("M-20 0h12M8 0h12M0 -20v12M0 8v12", INK, 2)
+    return out + f'<g opacity=".8">{cur}<animateMotion path="M300 78L170 150L430 150Z" dur="9s" repeatCount="indefinite"/></g>'
+
+
+def s_prereg(d, c):
+    def grid(x0, cols, hits, label):
+        g = "".join(C(x0 + (i % cols) * 14, 22 + (i // cols) * 13, 4.2, c if i in hits else LINE) for i in range(cols * 10))
+        for i in hits:
+            g += C(x0 + (i % cols) * 14, 22 + (i // cols) * 13, 8, "none", c, 2, inner=A("r", "6;13;6", 2) + A("opacity", "1;.2;1", 2))
+        return g + T(d, BOLD, x0 + (cols - 1) * 7, 172, label, 16, INK, "middle")
+
+    out = grid(92, 10, {44}, "1 of 100 flagged") + grid(312, 15, {32, 108}, "2 of 150 flagged")
+    return out + P("M265 16V176", LINE, 1.5, extra='stroke-dasharray="4 6"')
+
+
+def s_market(d, c):
+    out = ""
+    spots = [("retail", 112, 30), ("service", 112, 94), ("repair", 112, 158), ("food", 488, 30), ("wholesale", 488, 94), ("manufacturing", 488, 158)]
+    for i, (name, x, y) in enumerate(spots):
+        path = f"M300 94C{220 if x < 300 else 380} 94 {240 if x < 300 else 360} {y} {x + (62 if x < 300 else -62)} {y}"
+        out += P(path, LINE, 2) + go(path, 3, c, 4.5, i * .5) + R(x - 62, y - 17, 124, 34, PANEL, c, 10) + T(d, BOLD, x, y + 6, name, 16, INK, "middle")
+    out += C(300, 94, 92, glow(d, "mg", c, .35))
+    out += G(P(star(300, 94, 62), c, 2, PANEL), spin(300, 94, 50)) + P(star(300, 94, 48, 22.5), c, 1, extra='opacity=".5"')
+    return out + T(d, BOLD, 300, 91, "shared", 18, INK, "middle") + T(d, BOLD, 300, 112, "core", 18, INK, "middle")
+
+
+def s_fcf(d, c):
+    nodes = [(300, 32, "person"), (124, 142, "organisation"), (476, 142, "AI agent")]
+    loop = "M300 32L124 142H476Z"
+    out = P(loop, LINE, 2.5) + P("".join(f"M{x} {y}L300 100" for x, y, _ in nodes), c, 1.2, extra='stroke-dasharray="3 6"')
+    out += go(loop, 6, c, 8) + go(loop, 6, INK, 5, 3)
+    for x, y, n in nodes:
+        out += chip(d, x, y - 16, n, c, 17, 134)
+    out += C(300, 100, 30, PANEL, c, 2) + P("M287 100l9 9l18-19", c, 4, inner=A("opacity", "1;1;0;0;1", 3, "0;.6;.65;.85;1"))
+    return out + T(d, SANS, 300, 172, "evidence held outside the claimant", 15, MUTED, "middle")
+
+
+def s_polity(d, c):
+    out = P("M138 46L300 8L462 46Z", c, 2, PANEL) + R(146, 46, 308, 10, c, rx=2) + R(134, 150, 332, 8, c, rx=2) + R(120, 160, 360, 7, LINE, rx=2)
+    out += P(star(300, 32, 9), INK, 1.5)
+    for i, n in enumerate(["Japan", "China", "Iran"]):
+        x = 196 + i * 104
+        out += R(x - 22, 58, 44, 8, INK, rx=2) + R(x - 15, 68, 30, 76, PANEL, c, 3, 2)
+        out += "".join(P(f"M{x + k} 72V140", c, 1, extra='opacity=".6"') for k in (-6, 0, 6))
+        out += R(x - 22, 142, 44, 8, INK, rx=2) + T(d, BOLD, x, 182, n, 16, INK, "middle")
+        out += C(x, 106, 40, glow(d, "pl%d" % i, c, .6), inner=A("opacity", "0;1;0;0", 6, "0;.17;.34;1", i * 2))
+    return out
+
+
+def s_cells(d, c):
+    rnd = random.Random(11)
+    out = C(300, 96, 108, glow(d, "cg", c, .3))
+    for _ in range(26):
+        x, y = rnd.choice([rnd.randint(70, 190), rnd.randint(410, 530)]), rnd.randint(14, 176)
+        out += C(x, y, rnd.choice([3, 4, 5]), MUTED, extra='opacity=".45"', inner=A("cy", f"{y};{y - 12};{y}", rnd.randint(4, 8)))
+    for r, w in ((76, 2.5), (66, 1.5)):
+        out += C(300, 96, r, "none", c, w, inner=A("r", f"{r};{r + 5};{r - 2};{r}", 5))
+    out += "".join(P(f"M{300 + 71 * math.cos(a):.1f} {96 + 71 * math.sin(a):.1f}l{6 * math.cos(a):.1f} {6 * math.sin(a):.1f}", c, 1) for a in [i * math.tau / 36 for i in range(36)])
+    for i, (x, y, col) in enumerate([(276, 70, INK), (326, 90, INK), (282, 116, INK), (318, 132, RES), (300, 94, INK)]):
+        strand = "".join(C(x + j * 8 - 16, y + math.sin(j * 1.4) * 5, 4.5, col) for j in range(5))
+        out += G(strand, spin(x, y, 9 + i * 3, i % 2))
+    out += T(d, SANS, 126, 176, "molecules", 14, MUTED, "middle") + P("M372 56L420 30", MUTED, 1) + T(d, SANS, 426, 30, "protocell", 15, INK)
+    return out
+
+
+def s_mod9(d, c):
+    p = {n: (300 + 74 * math.sin(n * math.tau / 9), 96 - 74 * math.cos(n * math.tau / 9)) for n in range(1, 10)}
+    seq = lambda s: "M" + "L".join(f"{p[n][0]:.1f} {p[n][1]:.1f}" for n in s)
+    out = C(300, 96, 74, "none", LINE, 1.5)
+    out += P(seq([1, 2, 4, 8, 7, 5, 1]), c, 2.5, extra='pathLength="100" stroke-dasharray="100"', inner=A("stroke-dashoffset", "0;0;100;0", 8, "0;.5;.51;1"))
+    out += P(seq([3, 6, 9, 3]), BIZ, 1.5, extra='stroke-dasharray="4 5"') + go(seq([1, 2, 4, 8, 7, 5, 1]), 8, INK, 4)
+    for n, (x, y) in p.items():
+        out += C(x, y, 13, PANEL, BIZ if n % 3 == 0 else c, 2) + T(d, BOLD, x, y + 6, str(n), 17, INK, "middle")
+    return out + T(d, BOLD, 128, 90, "×2 mod 9", 18, c, "middle") + T(d, SANS, 128, 112, "1 2 4 8 7 5", 15, MUTED, "middle") + T(d, BOLD, 472, 90, "3 6 9", 18, BIZ, "middle") + T(d, SANS, 472, 112, "a base-10 effect", 15, MUTED, "middle")
+
+
+def s_signal(d, c):
+    out = R(72, 10, 456, 174, "none", LINE, 14) + "".join(P(f"M72 {y}H528", LINE, .6) for y in (54, 98, 142))
+    closes = [138, 128, 134, 110, 118, 96, 104, 86, 98, 80, 90, 66, 76, 58, 70, 50]
+    prev = 148
+    for i, y in enumerate(closes):
+        x, up = 92 + i * 27, y < prev
+        top, h = min(y, prev), max(abs(y - prev), 4)
+        col = BIZ if up else c
+        body = P(f"M{x + 6} {top - 9}V{top + h + 9}", col, 1.5) + R(x, top, 12, h, col if i < 9 else BG, col, 2)
+        out += G(body, A("opacity", "1;1;0;0;1;1", 9, f"0;.45;.48;{.50 + i * .027:.3f};{.52 + i * .027:.3f};1"))
+        prev = y
+    out += P("M331 16V178", FANUS, 2, extra='stroke-dasharray="6 6"')
+    return out + T(d, BOLD, 318, 34, "rules written", 15, FANUS, "end") + T(d, BOLD, 345, 170, "tested forward", 15, INK)
+
+
+def s_engine(d, c):
+    steps = ["market data", "validate", "risk check", "journal"]
+    line = "M96 78H504"
+    out = P(line, LINE, 3) + go(line, 4, c, 7)
+    for i, n in enumerate(steps):
+        x = 96 + i * 136
+        out += P(star(x, 78, 27), c, 2, PANEL) + P(f"M{x - 9} 78l7 7l12-14", c, 3.5, inner=A("opacity", ".15;1;1;.15", 4, "0;.1;.8;1", i))
+        out += T(d, BOLD, x, 126, n, 15, INK, "middle")
+    out += R(218, 146, 164, 34, BG, c, 17, 2) + R(234, 160, 16, 12, c, rx=3) + P("M237 160v-4a5 5 0 0 1 10 0v4", c, 2)
+    return out + T(d, BOLD, 312, 169, "places no orders", 15, INK, "middle")
+
+
+# slug, title, branch, scene, two lines, stack, status
 PROJECTS = [
-    ("notchly", "Notchly", LAPIS, a_notchly, "A glass island in the MacBook notch:", "media, timers, shelf, apps, clipboard.", "Swift, SwiftUI, AppKit", "Released"),
-    ("cleardesk", "ClearDesk", LAPIS, a_cleardesk, "One floating glass button that hides", "and restores your desktop icons.", "Swift, AppKit", "Released"),
-    ("vetro", "Vetro", LAPIS, a_vetro, "Trackpad edges as controls for volume,", "light and media. Based on Brink.", "Rust, Tauri", "Released"),
-    ("homebrew-tap", "Homebrew Tap", LAPIS, a_tap, "The cask that installs ClearDesk", "with one brew command.", "Shell, Ruby cask", "Distribution"),
-    ("Fanus-Living-Seal", "Fānus Living Seal", GOLD, a_lantern, "The canonical core: protocol, runtime,", "evidence-weighted memory, verify API.", "Python, FastAPI", "Core"),
-    ("fanus-app", "Fānus App", GOLD, a_chat, "A quiet conversation interface", "with context that carries over.", "JavaScript, serverless", "Live"),
-    ("fanus-presence", "Fānus Presence", GOLD, a_presence, "Public experience, runtime observation", "and the API gateway.", "TypeScript, Next.js", "Live"),
-    ("fanus-blueprint", "Fānus Blueprint", GOLD, a_blueprint, "See and inspect the architecture.", "A window, not the engine.", "HTML, three.js", "Live"),
-    ("fanus-verify-prereg-eval", "Verify Evaluation", GOLD, a_prereg, "Pre-registered, author-run test of", "Fānus Verify on external data.", "Python", "Negative result"),
-    ("marketfa-platform", "MarketFa", TURQ, a_market, "One shared core, workspaces per", "industry. Iran-first business operations.", "TypeScript, NestJS, PostgreSQL", "In development"),
-    ("FCF", "FCF", CORAL, a_fcf, "Commitments between people, orgs and", "AI agents without central authority.", "TLA+, specification", "Research baseline"),
-    ("polity-lab", "Polity Lab", CORAL, a_polity, "Legitimacy, succession and how", "institutions correct their errors.", "Comparative research", "Foundations"),
-    ("chemistry-to-life", "Chemistry to Life", CORAL, a_cells, "How do parts become a whole?", "Claim ledger and tested calculations.", "Python", "In progress"),
-    ("tesla369", "Tesla 3-6-9", CORAL, a_mod9, "An evidence-graded, bilingual audit of", "3-6-9, Vortex Math and the Rodin coil.", "Python", "Audit"),
-    ("btc-signal-lab", "BTC Signal Lab", CORAL, a_signal, "Hypotheses on BTC movement, tested", "forward under written rules.", "Python, Pine Script", "No validated edge"),
-    ("btc-decision-engine", "BTC Decision Engine", CORAL, a_engine, "Deterministic BTC/USDT decision support", "on public data. Places no orders.", "Python, Streamlit", "Not validated"),
+    ("notchly", "Notchly", "APPS", s_notchly, "A glass island in the MacBook notch:", "media, timers, shelf, apps, clipboard.", "Swift · SwiftUI · AppKit", "Released"),
+    ("cleardesk", "ClearDesk", "APPS", s_cleardesk, "One floating glass button that hides", "and restores your desktop icons.", "Swift · AppKit", "Released"),
+    ("vetro", "Vetro", "APPS", s_vetro, "Trackpad edges as controls for volume,", "light and media. Based on Brink.", "Rust · Tauri", "Released"),
+    ("homebrew-tap", "Homebrew Tap", "APPS", s_tap, "The cask that installs ClearDesk", "with one brew command.", "Shell · Ruby cask", "Distribution"),
+    ("Fanus-Living-Seal", "Fānus Living Seal", "FANUS", s_lantern, "The canonical core: protocol, runtime,", "evidence-weighted memory, verify API.", "Python · FastAPI", "Core"),
+    ("fanus-app", "Fānus App", "FANUS", s_chat, "A quiet conversation interface", "with context that carries over.", "JavaScript · serverless", "Live"),
+    ("fanus-presence", "Fānus Presence", "FANUS", s_presence, "Public experience, runtime observation", "and the API gateway.", "TypeScript · Next.js", "Live"),
+    ("fanus-blueprint", "Fānus Blueprint", "FANUS", s_blueprint, "See and inspect the architecture.", "A window, not the engine.", "HTML · three.js", "Live"),
+    ("fanus-verify-prereg-eval", "Verify Evaluation", "FANUS", s_prereg, "Pre-registered, author-run test of", "Fānus Verify on external data.", "Python", "Negative result"),
+    ("marketfa-platform", "MarketFa", "BIZ", s_market, "One shared core, workspaces per", "industry. Iran-first business operations.", "TypeScript · NestJS · PostgreSQL", "In development"),
+    ("FCF", "FCF", "RES", s_fcf, "Commitments between people, orgs and", "AI agents without central authority.", "TLA+ · specification", "Research baseline"),
+    ("polity-lab", "Polity Lab", "RES", s_polity, "Legitimacy, succession and how", "institutions correct their errors.", "Comparative research", "Foundations"),
+    ("chemistry-to-life", "Chemistry to Life", "RES", s_cells, "How do parts become a whole?", "Claim ledger and tested calculations.", "Python", "In progress"),
+    ("tesla369", "Tesla 3-6-9", "RES", s_mod9, "An evidence-graded, bilingual audit of", "3-6-9, Vortex Math and the Rodin coil.", "Python", "Audit"),
+    ("btc-signal-lab", "BTC Signal Lab", "RES", s_signal, "Hypotheses on BTC movement, tested", "forward under written rules.", "Python · Pine Script", "No validated edge"),
+    ("btc-decision-engine", "BTC Decision Engine", "RES", s_engine, "Deterministic BTC/USDT decision support", "on public data. Places no orders.", "Python · Streamlit", "Not validated"),
+]
+WIDE = {"Fanus-Living-Seal", "marketfa-platform"}
+
+
+def stage_back(d, c, x, y, w, h):
+    return R(x, y, w, h, tiles(d, "tile", c, 46, .13), rx=18) + R(x, y, w, h, glow(d, "back", c, .16), rx=18)
+
+
+def pill(d, right, y, text, c):
+    w = BOLD.width(text, 18) + 30
+    return R(right - w, y, w, 30, PANEL, c, 15) + C(right - w + 14, y + 15, 3.5, c) + T(d, BOLD, right - w + 23, y + 21, text, 18, INK)
+
+
+def card(theme, slug, title, branch, scene, l1, l2, stack, status):
+    c, d = globals()[branch], {}
+    body = R(8, 8, 584, 388, BG, LINE, 22) + stage_back(d, c, 14, 14, 572, 206) + f'<g transform="translate(0 24)">{scene(d, c)}</g>'
+    body += R(36, 222, 528, 2, grad(d, "rule", c, c, False, 1, 0), rx=1)
+    body += T(d, SERIF, 34, 266, title, 37, INK) + T(d, SANS, 34, 300, l1, 22, MUTED, maxw=532) + T(d, SANS, 34, 328, l2, 22, MUTED, maxw=532)
+    body += T(d, BOLD, 34, 371, stack, 17, c, maxw=340) + pill(d, 566, 350, status, c)
+    body += P(star(556, 254, 14), c, 1.5, inner=spin(556, 254, 40)) + C(556, 254, 3.5, c)
+    save(theme, f"card-{slug}", 600, 404, f"{title}. {l1} {l2} {status}.", body, d)
+    if slug not in WIDE:
+        return
+    d = {}
+    body = R(8, 8, 1184, 344, BG, c, 24) + stage_back(d, c, 520, 14, 666, 332) + f'<g transform="translate(523 56) scale(1.1)">{scene(d, c)}</g>'
+    body += T(d, SERIF, 46, 92, title, 52, INK) + R(46, 114, 120, 3, c, rx=1)
+    body += T(d, SANS, 46, 164, l1, 27, MUTED, maxw=490) + T(d, SANS, 46, 200, l2, 27, MUTED, maxw=490)
+    body += T(d, BOLD, 46, 256, stack, 21, c) + pill(d, 46 + BOLD.width(status, 18) + 30, 284, status, c)
+    if slug == "Fanus-Living-Seal":
+        body += T(d, FARSI, 46 + SERIF.width(title, 52) + 22, 92, "فانوس", 36, c)
+    save(theme, f"wide-{slug}", 1200, 360, f"{title}. {l1} {l2} {status}.", body, d)
+
+
+# ---------------------------------------------------------------- page furniture
+def medallion(d, cx, cy, mobile=False):
+    out = C(cx, cy, 205, glow(d, "med", FANUS, .2)) + C(cx, cy, 160, "none", LINE, 1.5)
+    out += G(P(star(cx, cy, 122), FANUS, 1.5) + P(star(cx, cy, 122, 22.5), FANUS, .8, extra='opacity=".45"'), spin(cx, cy, 120))
+    out += G(P(star(cx, cy, 84, 11.25), BIZ, 1.5), spin(cx, cy, 80, True)) + G(P(star(cx, cy, 52), APPS, 1.5, PANEL), spin(cx, cy, 60))
+    out += lantern(d, FANUS, cx, cy + 6, .52)
+    nodes = [(cx, cy - 160, APPS, "Native apps", cx, cy - 184), (cx + 160, cy, FANUS, "Human–AI", cx + 160, cy + 44),
+             (cx, cy + 160, BIZ, "Business", cx, cy + 196), (cx - 160, cy, RES, "Research", cx - 160, cy + 44)]
+    for i, (x, y, col, name, tx, ty) in enumerate(nodes):
+        line = f"M{x} {y}L{cx + (x - cx) * .42:.0f} {cy + (y - cy) * .42:.0f}"
+        out += P(line, col, 1.5) + go(line, 3.4, col, 4, i * .85) + P(star(x, y, 17), col, 2, BG) + C(x, y, 5, col)
+        w = BOLD.width(name, 23) + 18
+        out += R(tx - w / 2, ty - 22, w, 31, BG, "none", 10) + T(d, BOLD, tx, ty, name, 23, INK, "middle")
+    return out
+
+
+def backdrop(d, w, h, rx=26):
+    return (R(1, 1, w - 2, h - 2, BG, LINE, rx) + R(1, 1, w - 2, h - 2, tiles(d, "bt", APPS, 72, .15), rx=rx)
+            + R(1, 1, w - 2, h - 2, grad(d, "fade", BG, BG, False, .97, .35), rx=rx))
+
+
+def hero(theme):
+    d = {}
+    body = backdrop(d, 1200, 500) + medallion(d, 915, 250)
+    body += T(d, SERIF, 66, 160, "Amin Shahsaheb", 76, INK) + R(70, 184, 96, 4, FANUS, rx=2) + R(172, 184, 34, 4, BIZ, rx=2) + R(212, 184, 14, 4, APPS, rx=2)
+    body += T(d, BOLD, 68, 232, "Systems builder, product engineer, researcher", 26, FANUS)
+    body += T(d, SERIF, 68, 322, "Build with intent. Verify with care.", 35, INK)
+    body += T(d, SANS, 68, 368, "Useful software, inspectable systems", 24, MUTED) + T(d, SANS, 68, 400, "and reproducible evidence.", 24, MUTED)
+    save(theme, "hero", 1200, 500, "Amin Shahsaheb. Build with intent. Verify with care.", body, d)
+    d = {}
+    body = backdrop(d, 600, 850) + T(d, SERIF, 300, 108, "Amin Shahsaheb", 62, INK, "middle") + R(252, 132, 96, 4, FANUS, rx=2)
+    body += T(d, BOLD, 300, 184, "Systems builder · product engineer", 27, FANUS, "middle") + T(d, BOLD, 300, 218, "and researcher", 27, FANUS, "middle")
+    body += medallion(d, 300, 474, True)
+    body += T(d, SERIF, 300, 752, "Build with intent.", 40, INK, "middle") + T(d, SERIF, 300, 802, "Verify with care.", 40, INK, "middle")
+    save(theme, "hero-m", 600, 850, "Amin Shahsaheb. Build with intent. Verify with care.", body, d)
+
+
+BRANCHES = [
+    ("apps", "APPS", "Native software", "Focused macOS products, shipped with releases", "4 repositories"),
+    ("fanus", "FANUS", "Fānus · Human–AI", "Epistemic honesty: continuity without captivity", "5 repositories"),
+    ("biz", "BIZ", "Business systems", "One platform core for many kinds of work", "1 repository"),
+    ("research", "RES", "Formal and science", "Coordination, institutions, life and claims", "4 repositories"),
+    ("markets", "RES", "Market research", "Written rules first, evidence before claims", "2 repositories"),
+    ("support", "FANUS", "Crypto support", "Check the asset and network before sending", "4 methods"),
 ]
 
 
-def card(slug, title, c, art, l1, l2, stack, status):
+def banners(theme):
+    for slug, key, title, line, count in BRANCHES:
+        c = globals()[key]
+        for suffix, w, h in (("", 1200, 132), ("-m", 600, 156)):
+            d = {}
+            body = R(1, 1, w - 2, h - 2, BG, LINE, 20) + R(1, 1, w - 2, h - 2, tiles(d, "t", c, 44, .2), rx=20) + R(1, 1, w - 2, h - 2, grad(d, "f", BG, BG, False, 1, .2), rx=20)
+            body += R(1, 24, 7, h - 48, c, rx=3)
+            if not suffix:
+                body += G(P(star(78, 66, 36), c, 2, PANEL), spin(78, 66, 60)) + C(78, 66, 9, c)
+                body += T(d, SERIF, 142, 62, title, 42, INK) + T(d, SANS, 143, 100, line, 24, MUTED) + pill(d, 1164, 50, count, c)
+            else:
+                body += T(d, SERIF, 36, 68, title, 42, INK) + T(d, SANS, 36, 108, line, 23, MUTED, maxw=540) + T(d, BOLD, 36, 138, count, 19, c)
+            save(theme, f"banner-{slug}{suffix}", w, h, f"{title}. {line}. {count}.", body, d)
+
+
+GROUPS = [("Native apps", "APPS", ["Notchly", "ClearDesk", "Homebrew Tap", "Vetro"]),
+          ("Human–AI", "FANUS", ["Living Seal · core", "Fānus App", "Presence", "Blueprint", "Verify Evaluation"]),
+          ("Business", "BIZ", ["MarketFa"]),
+          ("Research", "RES", ["FCF", "Polity Lab", "Chemistry to Life", "Tesla 3-6-9", "BTC Signal Lab", "BTC Decision Engine"])]
+CHILD = {"Homebrew Tap", "Fānus App", "Presence", "Blueprint", "Verify Evaluation", "BTC Decision Engine"}
+
+
+def column(d, x, y, width, name, c, items, step=58):
+    out = R(x, y, width, 56, PANEL, c, 16, 2) + P(star(x + 30, y + 28, 13), c, 2) + T(d, BOLD, x + width / 2 + 12, y + 37, name, 27, INK, "middle")
+    parent = None
+    for j, item in enumerate(items):
+        top = y + 74 + j * step
+        indent = 34 if item in CHILD else 0
+        if indent:
+            trunk = f"M{x + 17} {parent}V{top + 23}H{x + indent}"
+            out += P(trunk, c, 2) + go(trunk, 2.6, c, 3.5, j * .4)
+        else:
+            parent = top + 46
+        out += R(x + indent, top, width - indent, 46, BG, c if not indent else LINE, 11)
+        out += T(d, BOLD if not indent else SANS, x + indent + 16, top + 30, item, 20, INK, maxw=width - indent - 24)
+    return out
+
+
+def system_map(theme):
     d = {}
-    pill = BOLD.width(status, 20) + 28
-    body = (frame(600, 390, c) + f'<g transform="translate(0 16)">{art(c, d)}</g>'
-            + path("M32 214H568", LINE, 1.5) + SERIF.draw(d, 32, 260, title, 38, IVORY)
-            + SANS.draw(d, 32, 295, l1, 23, MUTED) + SANS.draw(d, 32, 323, l2, 23, MUTED)
-            + SANS.draw(d, 32, 364, stack, 19, c)
-            + box(568 - pill, 342, pill, 32, c, 16, "none", 1.5) + BOLD.draw(d, 568 - pill / 2, 365, status, 20, IVORY, "middle"))
-    svg(f"card-{slug}.svg", 600, 390, f"{title}. {l1} {l2} {status}.", body, d)
+    body = backdrop(d, 1200, 610) + T(d, SERIF, 600, 62, "Four branches, one method", 37, INK, "middle")
+    body += P("M600 82V108M156 130V108H1044V130M452 108V130M748 108V130", LINE, 2)
+    for i, (name, key, items) in enumerate(GROUPS):
+        body += column(d, 30 + i * 296, 130, 252, name, globals()[key], items)
+    body += T(d, SANS, 748, 300, "indented = built from", 17, MUTED, "middle") + T(d, SANS, 748, 323, "or serves the line above", 17, MUTED, "middle")
+    body += T(d, BOLD, 600, 586, "Understand → frame → design → build → verify", 23, FANUS, "middle")
+    save(theme, "map", 1200, 610, "Map of 16 projects and how they connect.", body, d)
+    d, y, body = {}, 96, ""
+    for name, key, items in GROUPS:
+        body += column(d, 40, y, 520, name, globals()[key], items)
+        y += 74 + len(items) * 58 + 24
+    body = backdrop(d, 600, y) + T(d, SERIF, 300, 60, "Four branches, one method", 35, INK, "middle") + body
+    save(theme, "map-m", 600, y, "Map of 16 projects and how they connect.", body, d)
 
 
-def hero():
+def method(theme):
+    steps = [("Understand", "the real need", "APPS"), ("Frame", "scope and limits", "FANUS"), ("Design", "roles and structure", "BIZ"),
+             ("Build", "in testable steps", "RES"), ("Verify", "record evidence", "FANUS")]
     d = {}
-    cx, cy = 915, 240
-    lattice = "".join(path(star(x, y, 40, 29), LINE, 1, 'opacity=".35"') for x in range(40, 1240, 80) for y in range(0, 500, 80))
-    fade = (f'<linearGradient id="f"><stop offset=".35" stop-color="{NIGHT}"/><stop offset="1" stop-color="{NIGHT}" stop-opacity=".25"/></linearGradient>')
-    d["f"] = fade
-    nodes = [(cx, cy - 165, LAPIS, "Native apps", "middle", cx, 46), (cx + 165, cy, GOLD, "Human–AI", "middle", cx + 184, cy + 48),
-             (cx, cy + 165, TURQ, "Business", "middle", cx, 446), (cx - 165, cy, CORAL, "Research", "middle", cx - 184, cy + 48)]
-    net = "".join(path(f"M{cx} {cy}L{x} {y}", col, 2) + travel(f"M{x} {y}L{cx} {cy}", col, 3, i * .75)
-                  + dot(x, y, 13, col) + BOLD.draw(d, tx, ty, lab, 24, IVORY, a) for i, (x, y, col, lab, a, tx, ty) in enumerate(nodes))
-    rot = lambda to, dur: f'<animateTransform attributeName="transform" type="rotate" from="0 {cx} {cy}" to="{to} {cx} {cy}" dur="{dur}s" repeatCount="indefinite"/>'
-    core = (f'<circle cx="{cx}" cy="{cy}" r="165" fill="none" stroke="{LINE}" stroke-width="1.5"/>'
-            f'<g>{path(star(cx, cy, 112, 83), GOLD, 1.5)}{rot(360, 90)}</g>'
-            f'<g>{path(star(cx, cy, 74, 55, 22.5), TURQ, 1.5)}{rot(-360, 60)}</g>')
-    body = (f'<clipPath id="k"><rect width="1200" height="480" rx="24"/></clipPath><g clip-path="url(#k)"><rect width="1200" height="480" fill="{NIGHT}"/>'
-            f'{lattice}<rect width="1200" height="480" fill="url(#f)"/></g>' + core + net + dot(cx, cy, 16, IVORY, "1;.5;1", 4)
-            + SERIF.draw(d, 68, 168, "Amin Shahsaheb", 74, IVORY)
-            + BOLD.draw(d, 70, 216, "Systems builder, product engineer, researcher", 27, GOLD)
-            + SERIF.draw(d, 70, 310, "Build with intent. Verify with care.", 36, IVORY)
-            + SANS.draw(d, 70, 356, "Useful software, inspectable systems", 25, MUTED)
-            + SANS.draw(d, 70, 388, "and reproducible evidence.", 25, MUTED))
-    svg("hero.svg", 1200, 480, "Amin Shahsaheb. Build with intent. Verify with care.", body, d)
-
-
-def system_map():
+    body = backdrop(d, 1200, 230) + P("M130 88H1070", LINE, 3) + go("M130 88H1070", 7.5, INK, 8)
+    for i, (n, sub, key) in enumerate(steps):
+        x, c = 130 + i * 235, globals()[key]
+        body += G(P(star(x, 88, 46), c, 2, PANEL), spin(x, 88, 45, i % 2)) + T(d, SERIF, x, 101, str(i + 1), 36, INK, "middle")
+        body += T(d, SERIF, x, 172, n, 30, INK, "middle") + T(d, SANS, x, 204, sub, 20, MUTED, "middle")
+    save(theme, "method", 1200, 230, "Method: understand, frame, design, build, verify.", body, d)
     d = {}
-    cols = [("Native apps", LAPIS, ["Notchly", "ClearDesk", "Vetro"]), ("Human–AI", GOLD, ["Living Seal (core)", "Fānus App", "Presence", "Blueprint", "Verify Evaluation"]),
-            ("Business", TURQ, ["MarketFa"]), ("Research", CORAL, ["FCF", "Polity Lab", "Chemistry to Life", "Tesla 3-6-9", "BTC Signal Lab", "BTC Decision Engine"])]
-    body = f'<rect x="1" y="1" width="1198" height="588" rx="24" fill="{NIGHT}" stroke="{LINE}" stroke-width="2"/>'
-    body += SERIF.draw(d, 600, 56, "Four branches, one method", 34, IVORY, "middle")
-    body += path("M600 76V100M150 122V100H1050V122M450 100V122M750 100V122", LINE, 2)
-    for i, (name, c, items) in enumerate(cols):
-        x = 150 + i * 300
-        body += box(x - 130, 122, 260, 54, c, 27, PANEL) + BOLD.draw(d, x, 157, name, 27, IVORY, "middle")
-        end = 186 + len(items) * 54
-        body += path(f"M{x-122} 176V{end-32}", c, 2) + travel(f"M{x-122} 176V{end-32}", c, 3 + i * .4)
-        for j, item in enumerate(items):
-            y = 196 + j * 54
-            body += path(f"M{x-122} {y+22}h16", c) + box(x - 106, y, 236, 44, LINE, 10, PANEL) + SANS.draw(d, x + 12, y + 29, item, 21, IVORY, "middle")
-        if name == "Native apps":
-            body += SANS.draw(d, x, 390, "ClearDesk ships through", 20, MUTED, "middle") + SANS.draw(d, x, 418, "the Homebrew Tap", 20, MUTED, "middle")
-        if name == "Business":
-            body += SANS.draw(d, x, 284, "Multi-tenant core", 20, MUTED, "middle") + SANS.draw(d, x, 312, "Industry workspaces", 20, MUTED, "middle")
-    body += path("M40 528H1160", LINE, 1.5) + BOLD.draw(d, 600, 564, "Understand, frame, design, build, verify", 25, GOLD, "middle")
-    svg("map.svg", 1200, 590, "Map of 16 projects in four branches: native apps, human-AI, business and research.", body, d)
+    body = backdrop(d, 600, 620) + P("M100 72V548", LINE, 3) + go("M100 72V548", 7.5, INK, 8)
+    for i, (n, sub, key) in enumerate(steps):
+        y, c = 72 + i * 119, globals()[key]
+        body += P(star(100, y, 44), c, 2, PANEL) + T(d, SERIF, 100, y + 12, str(i + 1), 35, INK, "middle")
+        body += T(d, SERIF, 180, y - 2, n, 40, INK) + T(d, SANS, 180, y + 36, sub, 27, MUTED)
+    save(theme, "method-m", 600, 620, "Method: understand, frame, design, build, verify.", body, d)
 
 
-def method():
-    d = {}
-    body = f'<rect x="1" y="1" width="1198" height="178" rx="24" fill="{NIGHT}" stroke="{LINE}" stroke-width="2"/>'
-    body += path("M130 72H1070", LINE, 3) + travel("M130 72H1070", IVORY, 7.5, r=8)
-    for i, (n, sub, c) in enumerate([("Understand", "the real need", LAPIS), ("Frame", "scope and limits", GOLD), ("Design", "roles and structure", TURQ),
-                                      ("Build", "in testable steps", CORAL), ("Verify", "record evidence", GOLD)]):
-        x = 130 + i * 235
-        body += f'<path d="{star(x, 72, 34, 25)}" fill="{PANEL}" stroke="{c}" stroke-width="2"/>' + BOLD.draw(d, x, 81, str(i + 1), 25, IVORY, "middle")
-        body += SERIF.draw(d, x, 138, n, 27, IVORY, "middle") + SANS.draw(d, x, 164, sub, 18, MUTED, "middle")
-    svg("method.svg", 1200, 180, "Method: understand, frame, design, build, verify.", body, d)
+def icon(kind, c):
+    """Generic glyphs (camera, bubble, plane, card, coin, bolt, list), not brand logos."""
+    return {
+        "camera": R(42, 46, 40, 30, "none", c, 8, 2.5) + C(62, 61, 8, "none", c, 2.5) + P("M52 46l4-7h12l4 7", c, 2.5),
+        "bubble": P("M42 58a20 17 0 1 1 9 14l-9 5l3-9a17 17 0 0 1-3-10z", c, 2.5) + "".join(C(54 + i * 8, 58, 2, c) for i in range(3)),
+        "plane": P("M41 58L84 42L72 80L60 68Z M60 68L84 42M60 68v12l7-7", c, 2.5),
+        "idcard": R(41, 44, 42, 34, "none", c, 6, 2.5) + C(54, 56, 5, "none", c, 2) + P("M47 70q7-9 14 0M66 55h11M66 64h11", c, 2),
+        "gift": R(44, 56, 36, 24, "none", c, 3, 2.5) + R(41, 48, 42, 9, "none", c, 2, 2.5) + P("M62 48v32M62 48q-16-14-10 0M62 48q16-14 10 0", c, 2.5),
+        "coin": C(62, 60, 20, "none", c, 2.5) + P("M55 50h9a5 5 0 0 1 0 10h-9zM55 60h11a5 5 0 0 1 0 10H55zM59 46v4M65 46v4M59 70v4M65 70v4", c, 2.2),
+        "list": R(45, 41, 34, 40, "none", c, 6, 2.5) + P("M53 52h18M53 61h18M53 70h11", c, 2.5),
+    }[kind]
 
 
-def contacts():
-    for slug, name, handle, c in [("instagram", "Instagram", "@Amin_shahsaheb", "#E17BB0"), ("whatsapp", "WhatsApp", "+98 919 881 8465", "#5BBE85"),
-                                  ("telegram", "Telegram", "@Kingsaheb", "#68AEE1"), ("card", "Digital card", "biokart.ir", GOLD)]:
-        d = {}
-        body = (f'<rect x="1" y="1" width="398" height="118" rx="20" fill="{NIGHT}" stroke="{c}" stroke-width="2"/>'
-                f'<g>{path(star(58, 60, 28, 21), c, 2)}<animateTransform attributeName="transform" type="rotate" from="0 58 60" to="360 58 60" dur="30s" repeatCount="indefinite"/></g>'
-                + dot(58, 60, 7, c, "1;.3;1", 3) + SERIF.draw(d, 106, 55, name, 34, IVORY) + SANS.draw(d, 106, 90, handle, 24, MUTED))
-        svg(f"contact-{slug}.svg", 400, 120, f"{name} {handle}", body, d)
+def buttons(theme):
+    for slug, name, sub, key, kind in [
+        ("instagram", "Instagram", "@Amin_shahsaheb", "PINK", "camera"), ("whatsapp", "WhatsApp", "+98 919 881 8465", "GREEN", "bubble"),
+        ("telegram", "Telegram", "@Kingsaheb", "APPS", "plane"), ("card", "Digital card", "biokart.ir", "FANUS", "idcard"),
+        ("donatr", "Donatr", "All payment methods", "BIZ", "gift"), ("bitcoffee", "BitCoffee", "BTC only", "FANUS", "coin"),
+        ("addresses", "Addresses", "Networks and checks", "APPS", "list")]:
+        c, d = globals()[key], {}
+        body = R(6, 6, 388, 112, BG, LINE, 20) + C(62, 62, 52, glow(d, "g", c, .28)) + P(star(62, 62, 38), c, 1.2, extra='opacity=".55"', inner=spin(62, 62, 40))
+        body += icon(kind, c) + T(d, SERIF, 118, 58, name, 33, INK) + T(d, SANS, 118, 91, sub, 23, MUTED, maxw=250) + R(374, 46, 4, 32, c, rx=2)
+        save(theme, f"btn-{slug}", 400, 124, f"{name}: {sub}", body, d)
+
+
+def footer(theme):
+    for name, w, h in (("footer", 1200, 150), ("footer-m", 600, 200)):
+        d, cx = {}, w / 2
+        body = R(1, 1, w - 2, h - 2, BG, LINE, 24) + R(1, 1, w - 2, h - 2, tiles(d, "t", FANUS, 50, .22), rx=24)
+        body += R(cx - min(300, cx - 14), 16, min(600, w - 28), h - 32, BG, extra='opacity=".86"', rx=20)
+        if w > 600:
+            body += T(d, SERIF, cx, 72, "Best Never Rest", 44, INK, "middle") + T(d, BOLD, cx, 114, "Strategy → Architecture → Product → Evidence", 21, FANUS, "middle")
+        else:
+            body += T(d, SERIF, cx, 86, "Best Never Rest", 52, INK, "middle") + T(d, BOLD, cx, 134, "Strategy → Architecture", 29, FANUS, "middle")
+            body += T(d, BOLD, cx, 170, "→ Product → Evidence", 29, FANUS, "middle")
+        save(theme, name, w, h, "Best Never Rest. Strategy, architecture, product, evidence.", body, d)
 
 
 if __name__ == "__main__":
-    OUT.mkdir(parents=True, exist_ok=True)
-    hero()
-    system_map()
-    method()
-    contacts()
-    for project in PROJECTS:
-        card(*project)
-    print(len(list(OUT.glob("*.svg"))), "files,", sum(f.stat().st_size for f in OUT.glob("*.svg")), "bytes")
+    for theme, palette in THEMES.items():
+        globals().update(palette)
+        hero(theme)
+        banners(theme)
+        system_map(theme)
+        method(theme)
+        buttons(theme)
+        footer(theme)
+        for project in PROJECTS:
+            card(theme, *project)
+    files = list(OUT.rglob("*.svg"))
+    print(len(files), "files,", sum(f.stat().st_size for f in files) // 1024, "KB")
