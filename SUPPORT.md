@@ -1,6 +1,8 @@
-<p align="center"><picture><source media="(max-width: 600px) and (prefers-color-scheme: light)" srcset="assets/v3/light/banner-support-m.svg"><source media="(max-width: 600px)" srcset="assets/v3/dark/banner-support-m.svg"><source media="(prefers-color-scheme: light)" srcset="assets/v3/light/banner-support.svg"><img src="assets/v3/dark/banner-support.svg" width="100%" alt="Crypto support"></picture></p>
+<p align="center">
+<a href="https://github.com/aminshahsaheb/aminshahsaheb#gh-dark-mode-only"><picture><source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="assets/v3/dark/banner-support-m.svg"><source media="(prefers-reduced-motion: reduce)" srcset="assets/v3/dark/banner-support-still.svg"><source media="(max-width: 600px)" srcset="assets/v3/dark/banner-support-m.svg"><img src="assets/v3/dark/banner-support.svg" width="100%" alt="Crypto support: check the asset and network before sending"></picture></a><a href="https://github.com/aminshahsaheb/aminshahsaheb#gh-light-mode-only"><picture><source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="assets/v3/light/banner-support-m.svg"><source media="(prefers-reduced-motion: reduce)" srcset="assets/v3/light/banner-support-still.svg"><source media="(max-width: 600px)" srcset="assets/v3/light/banner-support-m.svg"><img src="assets/v3/light/banner-support.svg" width="100%" alt="Crypto support: check the asset and network before sending"></picture></a>
+</p>
 
-<p align="center"><a href="https://github.com/aminshahsaheb">← Back to the profile</a></p>
+<p align="center"><a href="https://github.com/aminshahsaheb/aminshahsaheb">← Back to the profile</a></p>
 
 # Crypto Support
 

@@ -1,7 +1,7 @@
 name: Build profile artwork
 on:
   push:
-    branches: [main, profile-polish]
+    branches: [main, profile-next]
     paths: ["scripts/build_profile.py", ".github/workflows/build-profile.yml"]
   workflow_dispatch:
 permissions:
