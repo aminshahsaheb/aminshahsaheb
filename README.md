@@ -2,10 +2,21 @@
 <a href="https://github.com/aminshahsaheb/aminshahsaheb#gh-dark-mode-only"><picture><source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="assets/v3/dark/hero-m-still.svg"><source media="(prefers-reduced-motion: reduce)" srcset="assets/v3/dark/hero-still.svg"><source media="(max-width: 600px)" srcset="assets/v3/dark/hero-m.svg"><img src="assets/v3/dark/hero.svg" width="100%" alt="Amin Shahsaheb. Systems builder, product engineer, researcher. Build with intent. Verify with care."></picture></a><a href="https://github.com/aminshahsaheb/aminshahsaheb#gh-light-mode-only"><picture><source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="assets/v3/light/hero-m-still.svg"><source media="(prefers-reduced-motion: reduce)" srcset="assets/v3/light/hero-still.svg"><source media="(max-width: 600px)" srcset="assets/v3/light/hero-m.svg"><img src="assets/v3/light/hero.svg" width="100%" alt="Amin Shahsaheb. Systems builder, product engineer, researcher. Build with intent. Verify with care."></picture></a>
 </p>
 
+<p align="center">
+<a href="https://t.me/Kingsaheb#gh-dark-mode-only"><picture><source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="assets/v3/dark/cta-m-still.svg"><source media="(prefers-reduced-motion: reduce)" srcset="assets/v3/dark/cta-still.svg"><source media="(max-width: 600px)" srcset="assets/v3/dark/cta-m.svg"><img src="assets/v3/dark/cta.svg" width="100%" alt="Open to collaboration: code contributors, research partners and product collaborations"></picture></a><a href="https://t.me/Kingsaheb#gh-light-mode-only"><picture><source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="assets/v3/light/cta-m-still.svg"><source media="(prefers-reduced-motion: reduce)" srcset="assets/v3/light/cta-still.svg"><source media="(max-width: 600px)" srcset="assets/v3/light/cta-m.svg"><img src="assets/v3/light/cta.svg" width="100%" alt="Open to collaboration: code contributors, research partners and product collaborations"></picture></a>
+</p>
+
+<p align="center">
+<a href="https://t.me/Kingsaheb#gh-dark-mode-only"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/v3/dark/btn-telegram-still.svg"><img src="assets/v3/dark/btn-telegram.svg" width="178" alt="Telegram @Kingsaheb"></picture></a><a href="https://t.me/Kingsaheb#gh-light-mode-only"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/v3/light/btn-telegram-still.svg"><img src="assets/v3/light/btn-telegram.svg" width="178" alt="Telegram @Kingsaheb"></picture></a>
+<a href="https://wa.me/989198818465#gh-dark-mode-only"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/v3/dark/btn-whatsapp-still.svg"><img src="assets/v3/dark/btn-whatsapp.svg" width="178" alt="WhatsApp +98 919 881 8465"></picture></a><a href="https://wa.me/989198818465#gh-light-mode-only"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/v3/light/btn-whatsapp-still.svg"><img src="assets/v3/light/btn-whatsapp.svg" width="178" alt="WhatsApp +98 919 881 8465"></picture></a>
+<a href="https://www.instagram.com/Amin_shahsaheb#gh-dark-mode-only"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/v3/dark/btn-instagram-still.svg"><img src="assets/v3/dark/btn-instagram.svg" width="178" alt="Instagram @Amin_shahsaheb"></picture></a><a href="https://www.instagram.com/Amin_shahsaheb#gh-light-mode-only"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/v3/light/btn-instagram-still.svg"><img src="assets/v3/light/btn-instagram.svg" width="178" alt="Instagram @Amin_shahsaheb"></picture></a>
+<a href="https://biokart.ir/amin-shahsaheb#gh-dark-mode-only"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/v3/dark/btn-card-still.svg"><img src="assets/v3/dark/btn-card.svg" width="178" alt="Digital business card"></picture></a><a href="https://biokart.ir/amin-shahsaheb#gh-light-mode-only"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/v3/light/btn-card-still.svg"><img src="assets/v3/light/btn-card.svg" width="178" alt="Digital business card"></picture></a>
+</p>
+
 <p align="center"><strong>Independent Systems Builder · Software Product Engineer · Researcher</strong><br>
 Product Engineering · Applied AI · Business Systems · Formal Methods · Evidence-led Research</p>
 
-<p align="center"><a href="#about">About</a> &nbsp;·&nbsp; <a href="#start-here">Start here</a> &nbsp;·&nbsp; <a href="#the-working-field">Map</a> &nbsp;·&nbsp; <a href="#selected-work">Work</a> &nbsp;·&nbsp; <a href="#how-i-work">Method</a> &nbsp;·&nbsp; <a href="#principles">Principles</a> &nbsp;·&nbsp; <a href="#connect">Connect</a> &nbsp;·&nbsp; <a href="https://biokart.ir/amin-shahsaheb">Digital card</a> &nbsp;·&nbsp; <a href="https://github.com/aminshahsaheb?tab=repositories">All repositories</a></p>
+<p align="center"><a href="#featured-work">Featured</a> &nbsp;·&nbsp; <a href="#about">About</a> &nbsp;·&nbsp; <a href="#start-here">Start here</a> &nbsp;·&nbsp; <a href="#the-working-field">Map</a> &nbsp;·&nbsp; <a href="#selected-work">Work</a> &nbsp;·&nbsp; <a href="#how-i-work">Method</a> &nbsp;·&nbsp; <a href="#principles">Principles</a> &nbsp;·&nbsp; <a href="#connect">Connect</a> &nbsp;·&nbsp; <a href="https://biokart.ir/amin-shahsaheb">Digital card</a> &nbsp;·&nbsp; <a href="https://github.com/aminshahsaheb?tab=repositories">All repositories</a></p>
 
 <details>
 <summary><strong>معرفی به فارسی</strong></summary>
@@ -15,6 +26,18 @@ Product Engineering · Applied AI · Business Systems · Formal Methods · Evide
 </div>
 </details>
 
+<p align="center"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/v3/thread/thread-gold-still.svg"><img src="assets/v3/thread/thread-gold.svg" width="100%" alt=""></picture></p>
+
+## Featured work
+
+<p align="center">
+<a href="https://github.com/aminshahsaheb/notchly#gh-dark-mode-only"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/v3/dark/arch-notchly-still.svg"><img src="assets/v3/dark/arch-notchly.svg" width="272" alt="Notchly. Your MacBook notch as a glass island: media, timers, clipboard. Released, macOS 14 or later."></picture></a><a href="https://github.com/aminshahsaheb/notchly#gh-light-mode-only"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/v3/light/arch-notchly-still.svg"><img src="assets/v3/light/arch-notchly.svg" width="272" alt="Notchly. Your MacBook notch as a glass island: media, timers, clipboard. Released, macOS 14 or later."></picture></a>
+<a href="https://github.com/aminshahsaheb/Fanus-Living-Seal#gh-dark-mode-only"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/v3/dark/arch-seal-still.svg"><img src="assets/v3/dark/arch-seal.svg" width="272" alt="Fānus Living Seal. A research engine for honesty in conversations with AI. Python, tests run in CI."></picture></a><a href="https://github.com/aminshahsaheb/Fanus-Living-Seal#gh-light-mode-only"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/v3/light/arch-seal-still.svg"><img src="assets/v3/light/arch-seal.svg" width="272" alt="Fānus Living Seal. A research engine for honesty in conversations with AI. Python, tests run in CI."></picture></a>
+<a href="https://github.com/aminshahsaheb/cleardesk#gh-dark-mode-only"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/v3/dark/arch-cleardesk-still.svg"><img src="assets/v3/dark/arch-cleardesk.svg" width="272" alt="ClearDesk. One glass button hides and restores your desktop icons. Homebrew, macOS 13 or later."></picture></a><a href="https://github.com/aminshahsaheb/cleardesk#gh-light-mode-only"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/v3/light/arch-cleardesk-still.svg"><img src="assets/v3/light/arch-cleardesk.svg" width="272" alt="ClearDesk. One glass button hides and restores your desktop icons. Homebrew, macOS 13 or later."></picture></a>
+</p>
+
+<p align="center"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/v3/thread/thread-blue-still.svg"><img src="assets/v3/thread/thread-blue.svg" width="100%" alt=""></picture></p>
+
 ## About
 
 I work across software, business operations and research. I build native macOS products, business platforms and human–AI systems. I also investigate questions in markets, science, mathematics and institutional design. I turn complex questions into useful software, inspectable systems and reproducible evidence.
@@ -22,6 +45,8 @@ I work across software, business operations and research. I build native macOS p
 > **Build with intent. Verify with care.**
 >
 > I do not treat a prototype as a finished product, a passing test as proof of market fit, or a model result as proof of real-world performance. The aim is to make systems understandable, testable and useful, and to make their limits visible.
+
+<p align="center"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/v3/thread/thread-turq-still.svg"><img src="assets/v3/thread/thread-turq.svg" width="100%" alt=""></picture></p>
 
 ## Start here
 
@@ -38,6 +63,8 @@ I work across software, business operations and research. I build native macOS p
 </p>
 
 Each colour marks one branch, from the map down to every card. Cards open their repository, which is the source of truth for code, releases and status.
+
+<p align="center"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/v3/thread/thread-gold-still.svg"><img src="assets/v3/thread/thread-gold.svg" width="100%" alt=""></picture></p>
 
 ## Selected work
 
@@ -84,7 +111,7 @@ A research and engineering project about epistemic honesty in AI. The canonical 
 <a href="https://github.com/aminshahsaheb/fanus-app#gh-dark-mode-only"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/v3/dark/card-fanus-app-still.svg"><img src="assets/v3/dark/card-fanus-app.svg" width="410" alt="Fānus App. A quiet conversation interface with context that carries over. Built with JavaScript · serverless. Status: Live." loading="lazy"></picture></a><a href="https://github.com/aminshahsaheb/fanus-app#gh-light-mode-only"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/v3/light/card-fanus-app-still.svg"><img src="assets/v3/light/card-fanus-app.svg" width="410" alt="Fānus App. A quiet conversation interface with context that carries over. Built with JavaScript · serverless. Status: Live." loading="lazy"></picture></a>
 <a href="https://github.com/aminshahsaheb/fanus-presence#gh-dark-mode-only"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/v3/dark/card-fanus-presence-still.svg"><img src="assets/v3/dark/card-fanus-presence.svg" width="410" alt="Fānus Presence. Public experience, runtime observation and the API gateway. Built with TypeScript · Next.js. Status: Live." loading="lazy"></picture></a><a href="https://github.com/aminshahsaheb/fanus-presence#gh-light-mode-only"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/v3/light/card-fanus-presence-still.svg"><img src="assets/v3/light/card-fanus-presence.svg" width="410" alt="Fānus Presence. Public experience, runtime observation and the API gateway. Built with TypeScript · Next.js. Status: Live." loading="lazy"></picture></a>
 <a href="https://github.com/aminshahsaheb/fanus-blueprint#gh-dark-mode-only"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/v3/dark/card-fanus-blueprint-still.svg"><img src="assets/v3/dark/card-fanus-blueprint.svg" width="410" alt="Fānus Blueprint. See and inspect the architecture. A window, not the engine. Built with HTML · three.js. Status: Live." loading="lazy"></picture></a><a href="https://github.com/aminshahsaheb/fanus-blueprint#gh-light-mode-only"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/v3/light/card-fanus-blueprint-still.svg"><img src="assets/v3/light/card-fanus-blueprint.svg" width="410" alt="Fānus Blueprint. See and inspect the architecture. A window, not the engine. Built with HTML · three.js. Status: Live." loading="lazy"></picture></a>
-<a href="https://github.com/aminshahsaheb/fanus-verify-prereg-eval#gh-dark-mode-only"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/v3/dark/card-fanus-verify-prereg-eval-still.svg"><img src="assets/v3/dark/card-fanus-verify-prereg-eval.svg" width="410" alt="Verify Evaluation. Pre-registered, author-run test of Fānus Verify on external data. Built with Python. Status: Negative result." loading="lazy"></picture></a><a href="https://github.com/aminshahsaheb/fanus-verify-prereg-eval#gh-light-mode-only"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/v3/light/card-fanus-verify-prereg-eval-still.svg"><img src="assets/v3/light/card-fanus-verify-prereg-eval.svg" width="410" alt="Verify Evaluation. Pre-registered, author-run test of Fānus Verify on external data. Built with Python. Status: Negative result." loading="lazy"></picture></a>
+<a href="https://github.com/aminshahsaheb/fanus-verify-prereg-eval#gh-dark-mode-only"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/v3/dark/card-fanus-verify-prereg-eval-still.svg"><img src="assets/v3/dark/card-fanus-verify-prereg-eval.svg" width="410" alt="Verify Evaluation. Pre-registered, author-run test of Fānus Verify on external data. Built with Python. Status: Published eval." loading="lazy"></picture></a><a href="https://github.com/aminshahsaheb/fanus-verify-prereg-eval#gh-light-mode-only"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/v3/light/card-fanus-verify-prereg-eval-still.svg"><img src="assets/v3/light/card-fanus-verify-prereg-eval.svg" width="410" alt="Verify Evaluation. Pre-registered, author-run test of Fānus Verify on external data. Built with Python. Status: Published eval." loading="lazy"></picture></a>
 </p>
 
 <p align="center"><a href="https://fanus-app.vercel.app">Live app</a> &nbsp;·&nbsp; <a href="https://fanus-presence.vercel.app">Live presence surface</a> &nbsp;·&nbsp; <a href="https://fanus1.netlify.app">Live blueprint</a></p>
@@ -138,8 +165,8 @@ An Iran-first, multi-industry business operations platform: shared identity and 
 </p>
 
 <p align="center">
-<a href="https://github.com/aminshahsaheb/btc-signal-lab#gh-dark-mode-only"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/v3/dark/card-btc-signal-lab-still.svg"><img src="assets/v3/dark/card-btc-signal-lab.svg" width="410" alt="BTC Signal Lab. Hypotheses on BTC movement, tested forward under written rules. Built with Python · Pine Script. Status: No validated edge." loading="lazy"></picture></a><a href="https://github.com/aminshahsaheb/btc-signal-lab#gh-light-mode-only"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/v3/light/card-btc-signal-lab-still.svg"><img src="assets/v3/light/card-btc-signal-lab.svg" width="410" alt="BTC Signal Lab. Hypotheses on BTC movement, tested forward under written rules. Built with Python · Pine Script. Status: No validated edge." loading="lazy"></picture></a>
-<a href="https://github.com/aminshahsaheb/btc-decision-engine#gh-dark-mode-only"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/v3/dark/card-btc-decision-engine-still.svg"><img src="assets/v3/dark/card-btc-decision-engine.svg" width="410" alt="BTC Decision Engine. Deterministic BTC/USDT decision support on public data. Places no orders. Built with Python · Streamlit. Status: Not validated." loading="lazy"></picture></a><a href="https://github.com/aminshahsaheb/btc-decision-engine#gh-light-mode-only"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/v3/light/card-btc-decision-engine-still.svg"><img src="assets/v3/light/card-btc-decision-engine.svg" width="410" alt="BTC Decision Engine. Deterministic BTC/USDT decision support on public data. Places no orders. Built with Python · Streamlit. Status: Not validated." loading="lazy"></picture></a>
+<a href="https://github.com/aminshahsaheb/btc-signal-lab#gh-dark-mode-only"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/v3/dark/card-btc-signal-lab-still.svg"><img src="assets/v3/dark/card-btc-signal-lab.svg" width="410" alt="BTC Signal Lab. Hypotheses on BTC movement, tested forward under written rules. Built with Python · Pine Script. Status: Research." loading="lazy"></picture></a><a href="https://github.com/aminshahsaheb/btc-signal-lab#gh-light-mode-only"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/v3/light/card-btc-signal-lab-still.svg"><img src="assets/v3/light/card-btc-signal-lab.svg" width="410" alt="BTC Signal Lab. Hypotheses on BTC movement, tested forward under written rules. Built with Python · Pine Script. Status: Research." loading="lazy"></picture></a>
+<a href="https://github.com/aminshahsaheb/btc-decision-engine#gh-dark-mode-only"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/v3/dark/card-btc-decision-engine-still.svg"><img src="assets/v3/dark/card-btc-decision-engine.svg" width="410" alt="BTC Decision Engine. Deterministic BTC/USDT decision support on public data. Places no orders. Built with Python · Streamlit. Status: Prototype." loading="lazy"></picture></a><a href="https://github.com/aminshahsaheb/btc-decision-engine#gh-light-mode-only"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/v3/light/card-btc-decision-engine-still.svg"><img src="assets/v3/light/card-btc-decision-engine.svg" width="410" alt="BTC Decision Engine. Deterministic BTC/USDT decision support on public data. Places no orders. Built with Python · Streamlit. Status: Prototype." loading="lazy"></picture></a>
 </p>
 
 No strategy is established as profitable or independently validated. In Signal Lab, D-LIQ and Forward Journal remain draft/not locked, and the first Trend Setup v1 registration attempt was not accepted. The Decision Engine (v0.3) places no orders and has no backtest, walk-forward or paper-trading evidence.
@@ -157,16 +184,18 @@ No strategy is established as profitable or independently validated. In Signal L
 | [Fānus App](https://github.com/aminshahsaheb/fanus-app) | A quiet conversation interface with context that carries over. | Live |
 | [Fānus Presence](https://github.com/aminshahsaheb/fanus-presence) | Public experience, runtime observation and the API gateway. | Live |
 | [Fānus Blueprint](https://github.com/aminshahsaheb/fanus-blueprint) | See and inspect the architecture. A window, not the engine. | Live |
-| [Verify Evaluation](https://github.com/aminshahsaheb/fanus-verify-prereg-eval) | Pre-registered, author-run test of Fānus Verify on external data. | Negative result |
+| [Verify Evaluation](https://github.com/aminshahsaheb/fanus-verify-prereg-eval) | Pre-registered, author-run test of Fānus Verify on external data. | Published eval |
 | [MarketFa](https://github.com/aminshahsaheb/marketfa-platform) | One shared core, workspaces per industry. Iran-first business operations. | In development |
 | [FCF](https://github.com/aminshahsaheb/FCF) | Commitments between people, orgs and AI agents without central authority. | Research baseline |
 | [Polity Lab](https://github.com/aminshahsaheb/polity-lab) | Legitimacy, succession and how institutions correct their errors. | Foundations |
 | [Chemistry to Life](https://github.com/aminshahsaheb/chemistry-to-life) | How do parts become a whole? Claim ledger and tested calculations. | In progress |
 | [Tesla 3-6-9](https://github.com/aminshahsaheb/tesla369) | An evidence-graded, bilingual audit of 3-6-9, Vortex Math and the Rodin coil. | Audit |
-| [BTC Signal Lab](https://github.com/aminshahsaheb/btc-signal-lab) | Hypotheses on BTC movement, tested forward under written rules. | No validated edge |
-| [BTC Decision Engine](https://github.com/aminshahsaheb/btc-decision-engine) | Deterministic BTC/USDT decision support on public data. Places no orders. | Not validated |
+| [BTC Signal Lab](https://github.com/aminshahsaheb/btc-signal-lab) | Hypotheses on BTC movement, tested forward under written rules. | Research |
+| [BTC Decision Engine](https://github.com/aminshahsaheb/btc-decision-engine) | Deterministic BTC/USDT decision support on public data. Places no orders. | Prototype |
 
 </details>
+
+<p align="center"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/v3/thread/thread-coral-still.svg"><img src="assets/v3/thread/thread-coral.svg" width="100%" alt=""></picture></p>
 
 ## How I work
 
@@ -190,6 +219,8 @@ I use Persian geometric proportion as a source of structure: symmetry, radial fo
 | Web and services | TypeScript, React, Next.js, Python, FastAPI, NestJS |
 | Data | PostgreSQL, Firebase, Redis |
 | Verification and analysis | TLA+, pytest, Playwright, statistical testing, numerical modelling |
+
+<p align="center"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/v3/thread/thread-blue-still.svg"><img src="assets/v3/thread/thread-blue.svg" width="100%" alt=""></picture></p>
 
 ## Connect
 

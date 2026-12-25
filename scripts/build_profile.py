@@ -167,6 +167,54 @@ def chip(d, cx, y, text, c, size=15, w=None):
     return R(cx - w / 2, y, w, size + 13, PANEL, c, (size + 13) / 2) + T(d, BOLD, cx, y + size + 4, text, size, INK, "middle")
 
 
+# ---------------------------------------------------------------- one visual language
+# Every branch has one emblem, used on the hero, map, banners, cards and featured arches.
+def emblem(kind, cx, cy, k, c):
+    if kind == "apps":      # window
+        g = R(-9, -7, 18, 14, "none", c, 3, 1.8) + P("M-9 -2.5H9", c, 1.6) + C(-5.5, -4.8, .9, c)
+    elif kind == "fanus":   # lantern
+        g = P("M-6 -5Q0 -11 6 -5ZM-6 -5L-8 1L-5 8H5L8 1L6 -5", c, 1.7) + C(0, 1.5, 2.4, c) + P("M0 -9V-11", c, 1.6)
+    elif kind == "biz":     # one core, connected workspaces
+        g = P("M0 0L-7 -7M0 0L7 -7M0 0V8", c, 1.6) + R(-3.5, -3.5, 7, 7, c, rx=1.5) + "".join(C(x, y, 2.4, c) for x, y in ((-7, -7), (7, -7), (0, 8)))
+    elif kind == "research":  # astrolabe
+        g = C(0, 0, 9, "none", c, 1.7) + P("M-9 0H9M0 -9V9", c, .9) + P("M-5.5 5.5L5.5 -5.5", c, 2) + C(0, 0, 2, c)
+    else:                   # markets: candles
+        g = P("M-6 -8V8M0 -9V5M6 -5V9", c, 1.3) + R(-8, -4, 4, 8, c, rx=1) + R(-2, -6, 4, 7, c, rx=1) + R(4, -1, 4, 6, c, rx=1)
+    return f'<g transform="translate({cx} {cy}) scale({k})">{g}</g>'
+
+
+def badge(cx, cy, r, c, kind):
+    return (P(star(cx, cy, r), c, max(1.5, r / 16), BG) + C(cx, cy, round(r * .64, 1), PANEL, c, 1, 'stroke-opacity=".45"')
+            + emblem(kind, cx, cy, round(r / 19, 3), c))
+
+
+def corners(d, x, y, w, h, c, r=30):
+    """Quarter stars in the corners, the way a tiled panel is cut at its border."""
+    cid = f"cn{x}{y}{w}{h}"
+    d[cid] = f'<clipPath id="{cid}">{R(x, y, w, h, "#000", rx=18)}</clipPath>'
+    stars = "".join(P(star(px, py, r), c, 1.3, extra='stroke-opacity=".75"') + P(star(px, py, r * .55, 22.5), c, .9, extra='stroke-opacity=".45"')
+                    for px in (x, x + w) for py in (y, y + h))
+    return G(stars, extra=f'clip-path="url(#{cid})"')
+
+
+def inlay(x, y, w, h, c, rx):
+    return R(x + 6, y + 6, w - 12, h - 12, "none", c, rx - 5, 1, 'stroke-opacity=".28"')
+
+
+def frame(d, x, y, w, h, c, rx=22, r=30):
+    light = glow(d, f"ll{x}{y}{w}", c, .17)
+    d[f"fc{w}{h}"] = f'<clipPath id="fc{w}{h}">{R(x, y, w, h, "#000", rx=rx)}</clipPath>'
+    lamp = f'<g clip-path="url(#fc{w}{h})"><ellipse cx="{x + w / 2}" cy="{y}" rx="{w * .46}" ry="{min(h * .55, 190)}" fill="{light}"/></g>'
+    return R(x, y, w, h, BG, rx=rx) + lamp + corners(d, x, y, w, h, c, r) + inlay(x, y, w, h, c, rx) + R(x, y, w, h, "none", LINE, rx, 1.8)
+
+
+KIND = {"APPS": "apps", "FANUS": "fanus", "BIZ": "biz", "RES": "research"}
+
+
+def kind_of(slug, branch):
+    return "markets" if slug.startswith("btc-") else KIND[branch]
+
+
 # ---------------------------------------------------------------- project scenes (600 x 184)
 def s_notchly(d, c):
     wall = grad(d, "wall", "#4C63D9", "#B0569C")
@@ -196,12 +244,12 @@ def s_cleardesk(d, c):
             else:
                 icons += R(x, y + 4, 16, 8, "#7FC4F5", rx=3) + R(x, y + 9, 38, 30, "#59ADEB", rx=5) + R(x, y + 16, 38, 23, "#86CBF7", rx=5)
             icons += R(x + 4, y + 49, 28, 4, "#FFFFFF", rx=2, extra='opacity=".55"')
-    out += G(icons, A("opacity", "1;1;0;0;1", 5, "0;.3;.38;.88;1"))
+    out += G(icons, A("opacity", "1;1;0;0;1", 5, "0;.56;.63;.88;1"))
     orb = grad(d, "orb", "#B7A6FF", "#4B45C6", True)
-    ripple = C(430, 97, 34, "none", "#fff", 2, inner=A("r", "34;34;80;80", 5, "0;.3;.48;1") + A("opacity", "0;.9;0;0", 5, "0;.3;.48;1"))
+    ripple = C(430, 97, 34, "none", "#fff", 2, inner=A("r", "34;34;80;80", 5, "0;.56;.74;1") + A("opacity", "0;.9;0;0", 5, "0;.56;.74;1"))
     out += ripple + C(430, 97, 44, glow(d, "og", "#C9BBFF", .8)) + C(430, 97, 34, orb, "#E6E0FF", 2)
     out += P("M411 97q19-22 38 0q-19 22-38 0z", "#fff", 3) + C(430, 97, 6, "#fff")
-    out += P("M415 112L447 80", "#fff", 3.5, inner=A("opacity", "0;0;1;1;0", 5, "0;.3;.38;.88;1"))
+    out += P("M415 112L447 80", "#fff", 3.5, inner=A("opacity", "0;0;1;1;0", 5, "0;.56;.63;.88;1"))
     return out + P("M408 84q8-16 26-18", "#fff", 3, extra='opacity=".7"')
 
 
@@ -404,14 +452,14 @@ PROJECTS = [
     ("fanus-app", "Fānus App", "FANUS", s_chat, "A quiet conversation interface", "with context that carries over.", "JavaScript · serverless", "Live"),
     ("fanus-presence", "Fānus Presence", "FANUS", s_presence, "Public experience, runtime observation", "and the API gateway.", "TypeScript · Next.js", "Live"),
     ("fanus-blueprint", "Fānus Blueprint", "FANUS", s_blueprint, "See and inspect the architecture.", "A window, not the engine.", "HTML · three.js", "Live"),
-    ("fanus-verify-prereg-eval", "Verify Evaluation", "FANUS", s_prereg, "Pre-registered, author-run test of", "Fānus Verify on external data.", "Python", "Negative result"),
+    ("fanus-verify-prereg-eval", "Verify Evaluation", "FANUS", s_prereg, "Pre-registered, author-run test of", "Fānus Verify on external data.", "Python", "Published eval"),
     ("marketfa-platform", "MarketFa", "BIZ", s_market, "One shared core, workspaces per", "industry. Iran-first business operations.", "TypeScript · NestJS · PostgreSQL", "In development"),
     ("FCF", "FCF", "RES", s_fcf, "Commitments between people, orgs and", "AI agents without central authority.", "TLA+ · specification", "Research baseline"),
     ("polity-lab", "Polity Lab", "RES", s_polity, "Legitimacy, succession and how", "institutions correct their errors.", "Comparative research", "Foundations"),
     ("chemistry-to-life", "Chemistry to Life", "RES", s_cells, "How do parts become a whole?", "Claim ledger and tested calculations.", "Python", "In progress"),
     ("tesla369", "Tesla 3-6-9", "RES", s_mod9, "An evidence-graded, bilingual audit of", "3-6-9, Vortex Math and the Rodin coil.", "Python", "Audit"),
-    ("btc-signal-lab", "BTC Signal Lab", "RES", s_signal, "Hypotheses on BTC movement, tested", "forward under written rules.", "Python · Pine Script", "No validated edge"),
-    ("btc-decision-engine", "BTC Decision Engine", "RES", s_engine, "Deterministic BTC/USDT decision support", "on public data. Places no orders.", "Python · Streamlit", "Not validated"),
+    ("btc-signal-lab", "BTC Signal Lab", "RES", s_signal, "Hypotheses on BTC movement, tested", "forward under written rules.", "Python · Pine Script", "Research"),
+    ("btc-decision-engine", "BTC Decision Engine", "RES", s_engine, "Deterministic BTC/USDT decision support", "on public data. Places no orders.", "Python · Streamlit", "Prototype"),
 ]
 WIDE = {"Fanus-Living-Seal", "marketfa-platform"}
 
@@ -427,21 +475,21 @@ def pill(d, right, y, text, c):
 
 def card(theme, slug, title, branch, scene, l1, l2, stack, status):
     c, d = globals()[branch], {}
-    body = R(8, 8, 584, 388, BG, LINE, 22) + stage_back(d, c, 14, 14, 572, 206) + f'<g transform="translate(0 24)">{scene(d, c)}</g>'
+    body = frame(d, 8, 8, 584, 388, c) + stage_back(d, c, 14, 14, 572, 206) + f'<g transform="translate(0 24)">{scene(d, c)}</g>'
     body += R(36, 222, 528, 2, grad(d, "rule", c, c, False, 1, 0), rx=1)
     body += T(d, SERIF, 34, 266, title, 37, INK) + T(d, SANS, 34, 300, l1, 22, MUTED, maxw=532) + T(d, SANS, 34, 328, l2, 22, MUTED, maxw=532)
     body += T(d, BOLD, 34, 371, stack, 17, c, maxw=340) + pill(d, 566, 350, status, c)
-    body += P(star(556, 254, 14), c, 1.5, inner=spin(556, 254, 40)) + C(556, 254, 3.5, c)
+    body += badge(548, 254, 23, c, kind_of(slug, branch))
     save(theme, f"card-{slug}", 600, 404, f"{title}. {l1} {l2} {status}.", body, d)
     if slug not in WIDE:
         return
     d = {}
-    body = R(8, 8, 1184, 344, BG, c, 24) + stage_back(d, c, 520, 14, 666, 332) + f'<g transform="translate(523 56) scale(1.1)">{scene(d, c)}</g>'
-    body += T(d, SERIF, 46, 92, title, 52, INK) + R(46, 114, 120, 3, c, rx=1)
+    body = frame(d, 8, 8, 1184, 344, c, 24, 40) + stage_back(d, c, 520, 14, 666, 332) + f'<g transform="translate(523 56) scale(1.1)">{scene(d, c)}</g>'
+    body += badge(66, 74, 25, c, kind_of(slug, branch)) + T(d, SERIF, 104, 92, title, 50, INK) + R(46, 114, 120, 3, c, rx=1)
     body += T(d, SANS, 46, 164, l1, 27, MUTED, maxw=490) + T(d, SANS, 46, 200, l2, 27, MUTED, maxw=490)
     body += T(d, BOLD, 46, 256, stack, 21, c) + pill(d, 46 + BOLD.width(status, 18) + 30, 284, status, c)
     if slug == "Fanus-Living-Seal":
-        body += T(d, FARSI, 46 + SERIF.width(title, 52) + 22, 92, "فانوس", 36, c)
+        body += T(d, FARSI, 104 + SERIF.width(title, 50) + 18, 92, "فانوس", 34, c)
     save(theme, f"wide-{slug}", 1200, 360, f"{title}. {l1} {l2} {status}.", body, d)
 
 
@@ -450,12 +498,14 @@ def medallion(d, cx, cy, mobile=False):
     out = C(cx, cy, 205, glow(d, "med", FANUS, .2)) + C(cx, cy, 160, "none", LINE, 1.5)
     out += G(P(star(cx, cy, 122), FANUS, 1.5) + P(star(cx, cy, 122, 22.5), FANUS, .8, extra='opacity=".45"'), spin(cx, cy, 120))
     out += G(P(star(cx, cy, 84, 11.25), BIZ, 1.5), spin(cx, cy, 80, True)) + G(P(star(cx, cy, 52), APPS, 1.5, PANEL), spin(cx, cy, 60))
+    out += "".join(C(cx + 190 * math.cos(a), cy + 190 * math.sin(a), 1.6, FANUS, extra='opacity=".25"', inner=A("opacity", ".25;.9;.25", 3 + j % 4, begin=j * .37))
+                   for j, a in enumerate(n * math.tau / 24 + math.tau / 48 for n in range(24)))
     out += lantern(d, FANUS, cx, cy + 6, .52)
     nodes = [(cx, cy - 160, APPS, "Native apps", cx, cy - 184), (cx + 160, cy, FANUS, "Human–AI", cx + 160, cy + 44),
              (cx, cy + 160, BIZ, "Business", cx, cy + 196), (cx - 160, cy, RES, "Research", cx - 160, cy + 44)]
     for i, (x, y, col, name, tx, ty) in enumerate(nodes):
         line = f"M{x} {y}L{cx + (x - cx) * .42:.0f} {cy + (y - cy) * .42:.0f}"
-        out += P(line, col, 1.5) + go(line, 3.4, col, 4, i * .85) + P(star(x, y, 17), col, 2, BG) + C(x, y, 5, col)
+        out += P(line, col, 1.5) + go(line, 3.4, col, 4, i * .85) + badge(x, y, 22, col, ["apps", "fanus", "biz", "research"][i])
         w = BOLD.width(name, 23) + 18
         out += R(tx - w / 2, ty - 22, w, 31, BG, "none", 10) + T(d, BOLD, tx, ty, name, 23, INK, "middle")
     return out
@@ -463,7 +513,8 @@ def medallion(d, cx, cy, mobile=False):
 
 def backdrop(d, w, h, rx=26):
     return (R(1, 1, w - 2, h - 2, BG, LINE, rx) + R(1, 1, w - 2, h - 2, tiles(d, "bt", APPS, 72, .15), rx=rx)
-            + R(1, 1, w - 2, h - 2, grad(d, "fade", BG, BG, False, .97, .35), rx=rx))
+            + R(1, 1, w - 2, h - 2, grad(d, "fade", BG, BG, False, .97, .35), rx=rx)
+            + corners(d, 1, 1, w - 2, h - 2, FANUS, 46) + inlay(1, 1, w - 2, h - 2, FANUS, rx))
 
 
 def hero(theme):
@@ -498,9 +549,9 @@ def banners(theme):
         for suffix, w, h in (("", 1200, 132), ("-m", 600, 156)):
             d = {}
             body = R(1, 1, w - 2, h - 2, BG, LINE, 20) + R(1, 1, w - 2, h - 2, tiles(d, "t", c, 44, .2), rx=20) + R(1, 1, w - 2, h - 2, grad(d, "f", BG, BG, False, 1, .2), rx=20)
-            body += R(1, 24, 7, h - 48, c, rx=3)
+            body += inlay(1, 1, w - 2, h - 2, c, 20) + R(1, 24, 7, h - 48, c, rx=3)
             if not suffix:
-                body += G(P(star(78, 66, 36), c, 2, PANEL), spin(78, 66, 60)) + C(78, 66, 9, c)
+                body += G(P(star(78, 66, 48), c, 1, extra='stroke-opacity=".4"'), spin(78, 66, 60)) + badge(78, 66, 38, c, "markets" if slug == "markets" else KIND.get(key, "research"))
                 body += T(d, SERIF, 142, 62, title, 42, INK) + T(d, SANS, 143, 100, line, 24, MUTED) + pill(d, 1164, 50, count, c)
             else:
                 body += T(d, SERIF, 36, 68, title, 42, INK) + T(d, SANS, 36, 108, line, 23, MUTED, maxw=540) + T(d, BOLD, 36, 138, count, 19, c)
@@ -515,7 +566,7 @@ CHILD = {"Homebrew Tap", "Fānus App", "Presence", "Blueprint", "Verify Evaluati
 
 
 def column(d, x, y, width, name, c, items, step=58):
-    out = R(x, y, width, 56, PANEL, c, 16, 2) + P(star(x + 30, y + 28, 13), c, 2) + T(d, BOLD, x + width / 2 + 12, y + 37, name, 27, INK, "middle")
+    out = R(x, y, width, 56, PANEL, c, 16, 2) + badge(x + 30, y + 28, 21, c, {"Native apps": "apps", "Human–AI": "fanus", "Business": "biz"}.get(name, "research")) + T(d, BOLD, x + width / 2 + 12, y + 37, name, 27, INK, "middle")
     parent = None
     for j, item in enumerate(items):
         top = y + 74 + j * step
@@ -586,7 +637,7 @@ def buttons(theme):
         ("donatr", "Donatr", "All payment methods", "BIZ", "gift"), ("bitcoffee", "BitCoffee", "BTC only", "FANUS", "coin"),
         ("addresses", "Addresses", "Networks and checks", "APPS", "list")]:
         c, d = globals()[key], {}
-        body = R(6, 6, 388, 112, BG, LINE, 20) + C(62, 62, 52, glow(d, "g", c, .28)) + P(star(62, 62, 38), c, 1.2, extra='opacity=".55"', inner=spin(62, 62, 40))
+        body = frame(d, 6, 6, 388, 112, c, 20, 18) + C(62, 62, 52, glow(d, "g", c, .28)) + P(star(62, 62, 38), c, 1.2, extra='opacity=".55"', inner=spin(62, 62, 40))
         body += icon(kind, c) + T(d, SERIF, 118, 58, name, 33, INK) + T(d, SANS, 118, 91, sub, 23, MUTED, maxw=250) + R(374, 46, 4, 32, c, rx=2)
         save(theme, f"btn-{slug}", 400, 124, f"{name}: {sub}", body, d)
 
@@ -601,7 +652,84 @@ def footer(theme):
         else:
             body += T(d, SERIF, cx, 86, "Best Never Rest", 52, INK, "middle") + T(d, BOLD, cx, 134, "Strategy → Architecture", 29, FANUS, "middle")
             body += T(d, BOLD, cx, 170, "→ Product → Evidence", 29, FANUS, "middle")
+        body += corners(d, 1, 1, w - 2, h - 2, FANUS, 40) + inlay(1, 1, w - 2, h - 2, FANUS, 24)
         save(theme, name, w, h, "Best Never Rest. Strategy, architecture, product, evidence.", body, d)
+
+
+# ---------------------------------------------------------------- collaboration band
+def cta(theme):
+    for name, w, h in (("cta", 1200, 156), ("cta-m", 600, 264)):
+        d = {}
+        body = frame(d, 2, 2, w - 4, h - 4, FANUS, 22, 34)
+        ring = lambda x, y: "".join(C(x, y, 18, "none", FANUS, 1.5, inner=A("r", "24;58", 3, begin=i * 1.5) + A("opacity", ".8;0", 3, begin=i * 1.5)) for i in range(2))
+        if w > 600:
+            body += ring(92, 78) + lantern(d, FANUS, 92, 84, .72)
+            body += T(d, SERIF, 178, 72, "Open to collaboration", 44, INK)
+            body += T(d, SANS, 180, 116, "Code contributors · Research partners · Product collaborations", 24, MUTED)
+            path = "M1040 56v40m-13-13l13 13l13-13"
+            body += G(P(path, FANUS, 3), '<animateTransform attributeName="transform" type="translate" values="0 0;0 8;0 0" dur="1.8s" repeatCount="indefinite"/>')
+            body += T(d, BOLD, 1040, 126, "say hello", 19, FANUS, "middle")
+        else:
+            body += ring(300, 58) + lantern(d, FANUS, 300, 63, .56)
+            body += T(d, SERIF, 300, 142, "Open to collaboration", 42, INK, "middle")
+            body += T(d, SANS, 300, 186, "Code contributors · Research partners", 25, MUTED, "middle")
+            body += T(d, SANS, 300, 220, "Product collaborations", 25, MUTED, "middle")
+        save(theme, name, w, h, "Open to collaboration: code contributors, research partners and product collaborations.", body, d)
+
+
+# ---------------------------------------------------------------- featured: three iwan arches
+ARCHES = [
+    ("Notchly", "APPS", "apps", ("Your MacBook notch as a glass", "island: media, timers, clipboard."), "Released · macOS 14+"),
+    ("Fānus Living Seal", "FANUS", "fanus", ("A research engine for honesty", "in conversations with AI."), "Python · tests run in CI"),
+    ("ClearDesk", "APPS", "apps", ("One glass button hides and", "restores your desktop icons."), "Homebrew · macOS 13+"),
+]
+
+
+def arch(dx):
+    """A pointed Persian arch; dx insets it for the inner inlay line."""
+    return (f"M{12 + dx} {528 - dx}V{196 + dx * .4}C{12 + dx} {98 + dx} {88 + dx * .6} {76 + dx} 200 {30 + dx * 1.4}"
+            f"C{312 - dx * .6} {76 + dx} {388 - dx} {98 + dx} {388 - dx} {196 + dx * .4}V{528 - dx}Z")
+
+
+def featured(theme):
+    for title, key, kind, lines, tag in ARCHES:
+        c, d = globals()[key], {}
+        d["in"] = f'<clipPath id="in"><path d="{arch(10)}"/></clipPath>'
+        inside = R(0, 0, 400, 540, tiles(d, "t", c, 50, .15), rx=0) + f'<ellipse cx="200" cy="175" rx="190" ry="180" fill="{glow(d, "halo", c, .34)}"/>'
+        inside += R(0, 300, 400, 240, grad(d, "floor", BG, BG, True, 0, 1), rx=0) + R(0, 352, 400, 188, BG, rx=0)
+        inside += "".join(C(x, y, 1.8, c, extra='opacity=".2"', inner=A("opacity", ".2;1;.2", 2.5 + i % 3, begin=i * .41))
+                          for i, (x, y) in enumerate([(74, 150), (110, 108), (156, 92), (262, 100), (312, 130), (336, 196), (62, 236), (338, 268), (200, 112)]))
+        if kind == "fanus":
+            art = lantern(d, c, 200, 208, 1.38)
+        else:
+            scene = s_notchly if title == "Notchly" else s_cleardesk
+            bezel = R(82, 0, 436, 192, "none", c, 24, 3.5) + P("M44 200H556L536 216H64Z", c, 3, PANEL) + P("M262 200h76l-8 7h-60Z", c, 1.5, BG)
+            art = f'<g transform="translate(-10 138) scale(.7)">{scene(d, c)}{bezel}</g>'
+        body = P(arch(0), "none", 0, BG) + G(inside + art, extra='clip-path="url(#in)"')
+        body += P(arch(0), c, 2.4) + P(arch(10), c, 1, extra='stroke-opacity=".45"')
+        body += badge(200, 38, 32, c, kind)
+        body += T(d, SERIF, 200, 376, title, 37, INK, "middle", maxw=350)
+        body += R(176, 392, 48, 3, c, rx=1.5)
+        body += T(d, SANS, 200, 428, lines[0], 21, MUTED, "middle", maxw=350) + T(d, SANS, 200, 456, lines[1], 21, MUTED, "middle", maxw=350)
+        w = BOLD.width(tag, 17) + 30
+        body += R(200 - w / 2, 478, w, 30, PANEL, c, 15) + T(d, BOLD, 200, 499, tag, 17, INK, "middle")
+        slug = {"Notchly": "notchly", "ClearDesk": "cleardesk"}.get(title, "seal")
+        save(theme, f"arch-{slug}", 400, 540, f"{title}. {' '.join(lines)}", body, d)
+
+
+# ---------------------------------------------------------------- the thread between sections
+def threads():
+    """One transparent asset per colour, readable on light and dark pages alike."""
+    for key, col, kind in (("gold", "#C28E22", "fanus"), ("blue", "#5A7BE8", "apps"), ("turq", "#1FA797", "biz"), ("coral", "#DC6656", "research")):
+        globals().update(BG="none", PANEL="none")
+        d = {}
+        body = ""
+        for x0, x1 in ((60, 548), (1140, 652)):
+            d[f"f{x0}"] = (f'<linearGradient id="f{x0}" gradientUnits="userSpaceOnUse" x1="{x0}" y1="0" x2="{x1}" y2="0">'
+                           f'<stop offset="0" stop-color="{col}" stop-opacity="0"/><stop offset="1" stop-color="{col}"/></linearGradient>')
+            body += R(min(x0, x1), 31, abs(x1 - x0), 2, f"url(#f{x0})", rx=1) + go(f"M{x0} 32H{x1}", 5, col, 3.5)
+        body += "".join(P(f"M{x} 26l6 6l-6 6l-6-6Z", col, 1.6) for x in (520, 680)) + badge(600, 32, 28, col, kind)
+        save("thread", f"thread-{key}", 1200, 64, "", body, d)
 
 
 if __name__ == "__main__":
@@ -613,7 +741,10 @@ if __name__ == "__main__":
         method(theme)
         buttons(theme)
         footer(theme)
+        cta(theme)
+        featured(theme)
         for project in PROJECTS:
             card(theme, *project)
+    threads()
     files = list(OUT.rglob("*.svg"))
     print(len(files), "files,", sum(f.stat().st_size for f in files) // 1024, "KB")
