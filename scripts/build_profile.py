@@ -167,9 +167,18 @@ def save(theme, name, w, h, label, body, d):
         copy.write_text(still(svg), encoding="utf-8")
 
 
+def gbox(x, y, w, h, c, rx, sw=1.4):
+    """Small glass bead: see-through fill, light pooled on top, a bright upper lip."""
+    dark = BG[1] == "0"
+    return (R(x, y, w, h, PANEL, rx=rx, extra='fill-opacity=".62"')
+            + R(x + 2, y + 2, w - 4, round(max(4, h * .42), 1), "#fff", rx=max(2, rx - 3), extra=f'fill-opacity="{.07 if dark else .6}"')
+            + R(x, y, w, h, "none", c, rx, sw)
+            + P(f"M{x + rx:.1f} {y + 1.8:.1f}H{x + w - rx:.1f}", "#fff", 1.1, extra=f'stroke-opacity="{.5 if dark else .95}"'))
+
+
 def chip(d, cx, y, text, c, size=15, w=None):
     w = w or BOLD.width(text, size) + 22
-    return R(cx - w / 2, y, w, size + 13, PANEL, c, (size + 13) / 2) + T(d, BOLD, cx, y + size + 4, text, size, INK, "middle")
+    return gbox(cx - w / 2, y, w, size + 13, c, (size + 13) / 2) + T(d, BOLD, cx, y + size + 4, text, size, INK, "middle")
 
 
 # ---------------------------------------------------------------- one visual language
@@ -214,7 +223,7 @@ def inlay(x, y, w, h, c, rx):
     return R(x + 6, y + 6, w - 12, h - 12, "none", c, rx - 5, 1, 'stroke-opacity=".28"')
 
 
-def glass(d, x, y, w, h, c, rx=22):
+def glass(d, x, y, w, h, c, rx=22, lx=.18):
     """Liquid glass: coloured light behind, lensed tiles, a refraction streak and a lit rim."""
     dark, k = BG[1] == "0", f"g{x}_{y}_{w}_{h}"
     c2 = BIZ if c == APPS else APPS
@@ -223,12 +232,13 @@ def glass(d, x, y, w, h, c, rx=22):
     d[k + "r"] = (f'<linearGradient id="{k}r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="{.75 if dark else 1}"/>'
                   f'<stop offset=".38" stop-color="{c}" stop-opacity=".22"/><stop offset=".68" stop-color="{c}" stop-opacity=".18"/>'
                   f'<stop offset="1" stop-color="{c}" stop-opacity="1"/></linearGradient>')
-    inside = (f'<ellipse cx="{x + w * .18:.0f}" cy="{y}" rx="{w * .46:.0f}" ry="{min(h * .75, 250):.0f}" fill="{glow(d, k + "a", c, .46 if dark else .24)}"/>'
-              f'<ellipse cx="{x + w * .9:.0f}" cy="{y + h}" rx="{w * .4:.0f}" ry="{min(h * .7, 230):.0f}" fill="{glow(d, k + "b", c2, .3 if dark else .16)}"/>')
+    inside = (f'<ellipse cx="{x + w * lx:.0f}" cy="{y}" rx="{w * .46:.0f}" ry="{min(h * .75, 250):.0f}" fill="{glow(d, k + "a", c, .46 if dark else .24)}"/>'
+              f'<ellipse cx="{x + w * (1.08 - lx):.0f}" cy="{y + h}" rx="{w * .4:.0f}" ry="{min(h * .7, 230):.0f}" fill="{glow(d, k + "b", c2, .3 if dark else .16)}"/>')
     inside += R(x, y, w, h, tiles(d, k + "t", c, 64, .11), rx=0) + R(x, y, w, h, pane, rx=0)
     inside += P(f"M{x + w * .6:.0f} {y}h{w * .11:.0f}L{x + w * .47:.0f} {y + h}h{-w * .11:.0f}Z", "none", 0, "#fff", extra=f'fill-opacity="{.035 if dark else .45}"')
     out = R(x + 3, y + 6, w - 6, h - 2, "#000", rx=rx, extra=f'opacity="{.3 if dark else .09}"') + R(x, y, w, h, BG, rx=rx)
     out += G(inside, extra=f'clip-path="url(#{k})"')
+    out += R(x + .2, y + .2, w - 2, h - 2, "none", "#59D8FF", rx - 1, 1, 'stroke-opacity=".3"') + R(x + 1.8, y + 1.8, w - 2, h - 2, "none", "#FF77C2", rx - 1, 1, 'stroke-opacity=".2"')
     return out + R(x + 1, y + 1, w - 2, h - 2, "none", f"url(#{k}r)", rx - 1, 2) + R(x + 6, y + 6, w - 12, h - 12, "none", "#fff" if dark else c, rx - 5, 1, 'stroke-opacity=".09"')
 
 
@@ -237,8 +247,8 @@ def beam(x, y, w, h, rx, c, dur=8):
     return R(x + 1, y + 1, w - 2, h - 2, "none", c, rx - 1, 2.6, 'pathLength="100" stroke-dasharray="9 91"', A("stroke-dashoffset", "100;0", dur))
 
 
-def frame(d, x, y, w, h, c, rx=22, r=30):
-    return glass(d, x, y, w, h, c, rx) + G(corners(d, x, y, w, h, c, r), extra='opacity=".55"')
+def frame(d, x, y, w, h, c, rx=22, r=30, lx=.18):
+    return glass(d, x, y, w, h, c, rx, lx) + G(corners(d, x, y, w, h, c, r), extra='opacity=".55"')
 
 
 KIND = {"APPS": "apps", "FANUS": "fanus", "BIZ": "biz", "RES": "research"}
@@ -371,7 +381,7 @@ def s_blueprint(d, c):
     wires = "M300 92V112M170 134V112H430V134"
     out += P(wires, c, 2, extra='pathLength="100" stroke-dasharray="100"', inner=A("stroke-dashoffset", "0;0;100;0", 6, "0;.6;.61;1"))
     for x, y, n in [(300, 62, "core"), (170, 134, "presence"), (430, 134, "blueprint")]:
-        out += R(x - 62, y, 124, 32, BG, c, 6, 2) + T(d, BOLD, x, y + 23, n, 19, INK, "middle")
+        out += gbox(x - 62, y, 124, 32, c, 6, 2) + T(d, BOLD, x, y + 23, n, 19, INK, "middle")
     cur = C(0, 0, 13, "none", INK, 2) + P("M-20 0h12M8 0h12M0 -20v12M0 8v12", INK, 2)
     return out + f'<g opacity=".8">{cur}<animateMotion path="M232 98L368 98L300 172Z" dur="9s" repeatCount="indefinite"/></g>'
 
@@ -392,7 +402,7 @@ def s_market(d, c):
     spots = [("retail", 108, 30), ("service", 108, 94), ("repair", 108, 158), ("food", 492, 30), ("wholesale", 492, 94), ("manufacturing", 492, 158)]
     for i, (name, x, y) in enumerate(spots):
         path = f"M300 94C{220 if x < 300 else 380} 94 {240 if x < 300 else 360} {y} {x + (74 if x < 300 else -74)} {y}"
-        out += P(path, LINE, 2) + go(path, 3, c, 4.5, i * .5) + R(x - 74, y - 18, 148, 36, PANEL, c, 10) + T(d, BOLD, x, y + 7, name, 19, INK, "middle")
+        out += P(path, LINE, 2) + go(path, 3, c, 4.5, i * .5) + gbox(x - 74, y - 18, 148, 36, c, 10) + T(d, BOLD, x, y + 7, name, 19, INK, "middle")
     out += C(300, 94, 92, glow(d, "mg", c, .35))
     out += G(P(star(300, 94, 62), c, 2, PANEL), spin(300, 94, 50)) + P(star(300, 94, 48, 22.5), c, 1, extra='opacity=".5"')
     return out + T(d, BOLD, 300, 91, "shared", 20, INK, "middle") + T(d, BOLD, 300, 113, "core", 20, INK, "middle")
@@ -503,13 +513,15 @@ def stage_back(d, c, x, y, w, h):
 
 def pill(d, right, y, text, c):
     w = BOLD.width(text, 19) + 30
-    return R(right - w, y, w, 31, PANEL, c, 15) + C(right - w + 14, y + 15.5, 3.5, c) + T(d, BOLD, right - w + 23, y + 22, text, 19, INK)
+    return gbox(right - w, y, w, 31, c, 15) + C(right - w + 14, y + 15.5, 3.5, c) + T(d, BOLD, right - w + 23, y + 22, text, 19, INK)
 
 
 def card(theme, slug, title, branch, scene, l1, l2, stack, status):
     c, d = globals()[branch], {}
-    body = frame(d, 8, 8, 584, 388, c) + stage_back(d, c, 14, 14, 572, 206) + f'<g transform="translate(0 24)">{scene(d, c)}</g>'
+    side = .12 if slug in ("notchly", "vetro", "fanus-app", "fanus-blueprint", "FCF", "chemistry-to-life", "btc-signal-lab") else .88
+    body = frame(d, 8, 8, 584, 388, c, lx=side) + stage_back(d, c, 14, 14, 572, 206) + f'<g transform="translate(0 24)">{scene(d, c)}</g>'
     body += R(36, 222, 528, 2, grad(d, "rule", c, c, False, 1, 0), rx=1)
+    body += R(-60, 221.5, 46, 3, grad(d, "glint", "#fff", "#fff", False, 0, 1), rx=1.5, inner=A("x", "36;518;600;600", 7, "0;.28;.281;1", round(len(slug) % 7 * .9, 1)))
     body += T(d, SERIF, 34, 266, title, 37, INK) + T(d, SANS, 34, 300, l1, 22, MUTED, maxw=532) + T(d, SANS, 34, 328, l2, 22, MUTED, maxw=532)
     body += T(d, BOLD, 34, 371, stack, 19, c, maxw=340) + pill(d, 566, 350, status, c)
     body += badge(548, 254, 23, c, kind_of(slug, branch))
@@ -560,16 +572,29 @@ def backdrop(d, w, h, rx=26):
     return glass(d, 1, 1, w - 2, h - 2, FANUS, rx) + G(lights, extra='clip-path="url(#bk)"') + G(corners(d, 1, 1, w - 2, h - 2, FANUS, 46), extra='opacity=".55"')
 
 
+def liquid(d, x, y, text, size, anchor, key):
+    w = SERIF.width(text, size)
+    left = x - w / 2 if anchor == "middle" else x
+    metal = grad(d, key + "g", FANUS, INK, True)  # glyph space is y-up: gold at the foot, ink at the head
+    d[key + "g"] = d[key + "g"].replace('offset="1"', 'offset=".72"')
+    d[key] = (f'<mask id="{key}" maskUnits="userSpaceOnUse" x="{left - 10:.0f}" y="{y - size}" width="{w + 20:.0f}" height="{size * 1.4:.0f}">'
+              f'{T(d, SERIF, x, y, text, size, "#fff", anchor)}</mask>')
+    band = grad(d, key + "s", "#fff", "#fff", False, 0, 0)
+    d[key + "s"] = d[key + "s"].replace('<stop offset="1"', '<stop offset=".5" stop-color="#fff" stop-opacity=".95"/><stop offset="1"')
+    sheen = R(round(left - 160), y - size, 120, round(size * 1.4), band, rx=0, inner=A("x", f"{left - 160:.0f};{left + w + 40:.0f};{left + w + 40:.0f}", 7, "0;.34;1"))
+    return T(d, SERIF, x, y, text, size, metal, anchor) + G(sheen, extra=f'mask="url(#{key})"')
+
+
 def hero(theme):
     d = {}
     body = backdrop(d, 1200, 500) + medallion(d, 915, 250)
-    body += T(d, SERIF, 66, 160, "Amin Shahsaheb", 76, INK) + R(70, 184, 96, 4, FANUS, rx=2) + R(172, 184, 34, 4, BIZ, rx=2) + R(212, 184, 14, 4, APPS, rx=2)
+    body += liquid(d, 66, 160, "Amin Shahsaheb", 76, "start", "hn") + R(70, 184, 96, 4, FANUS, rx=2) + R(172, 184, 34, 4, BIZ, rx=2) + R(212, 184, 14, 4, APPS, rx=2)
     body += T(d, BOLD, 68, 232, "Systems builder, product engineer, researcher", 26, FANUS)
     body += T(d, SERIF, 68, 322, "Build with intent. Verify with care.", 35, INK)
     body += T(d, SANS, 68, 368, "Useful software, inspectable systems", 24, MUTED) + T(d, SANS, 68, 400, "and reproducible evidence.", 24, MUTED)
     save(theme, "hero", 1200, 500, "Amin Shahsaheb. Build with intent. Verify with care.", body, d)
     d = {}
-    body = backdrop(d, 600, 850) + T(d, SERIF, 300, 108, "Amin Shahsaheb", 62, INK, "middle") + R(252, 132, 96, 4, FANUS, rx=2)
+    body = backdrop(d, 600, 850) + liquid(d, 300, 108, "Amin Shahsaheb", 62, "middle", "hm") + R(252, 132, 96, 4, FANUS, rx=2)
     body += T(d, BOLD, 300, 184, "Systems builder · product engineer", 27, FANUS, "middle") + T(d, BOLD, 300, 218, "and researcher", 27, FANUS, "middle")
     body += medallion(d, 300, 474, True)
     body += T(d, SERIF, 300, 752, "Build with intent.", 40, INK, "middle") + T(d, SERIF, 300, 802, "Verify with care.", 40, INK, "middle")
@@ -609,7 +634,7 @@ CHILD = {"Homebrew Tap", "Fānus App", "Presence", "Blueprint", "Verify Evaluati
 
 
 def column(d, x, y, width, name, c, items, step=58):
-    out = R(x, y, width, 56, PANEL, c, 16, 2) + badge(x + 30, y + 28, 21, c, {"Native apps": "apps", "Human–AI": "fanus", "Business": "biz"}.get(name, "research")) + T(d, BOLD, x + width / 2 + 12, y + 37, name, 27, INK, "middle")
+    out = gbox(x, y, width, 56, c, 16, 2) + badge(x + 30, y + 28, 21, c, {"Native apps": "apps", "Human–AI": "fanus", "Business": "biz"}.get(name, "research")) + T(d, BOLD, x + width / 2 + 12, y + 37, name, 27, INK, "middle")
     parent = None
     for j, item in enumerate(items):
         top = y + 74 + j * step
@@ -619,7 +644,7 @@ def column(d, x, y, width, name, c, items, step=58):
             out += P(trunk, c, 2) + go(trunk, 2.6, c, 3.5, j * .4)
         else:
             parent = top + 46
-        out += R(x + indent, top, width - indent, 46, BG, c if not indent else LINE, 11)
+        out += gbox(x + indent, top, width - indent, 46, c if not indent else LINE, 11)
         out += T(d, BOLD if not indent else SANS, x + indent + 16, top + 30, item, 20, INK, maxw=width - indent - 24)
     return out
 
@@ -755,7 +780,10 @@ def featured(theme):
             scene = s_notchly if title == "Notchly" else s_cleardesk
             bezel = R(82, 0, 436, 192, "none", c, 24, 3.5) + P("M44 200H556L536 216H64Z", c, 3, PANEL) + P("M262 200h76l-8 7h-60Z", c, 1.5, BG)
             art = f'<g transform="translate(-10 138) scale(.7)">{scene(d, c)}{bezel}</g>'
-        body = P(arch(0), "none", 0, BG) + G(inside + art, extra='clip-path="url(#in)"')
+        water = "".join(f'<ellipse cx="200" cy="316" rx="34" ry="4" fill="none" stroke="{c}" stroke-width="1.4">'
+                        + A("rx", "34;165", 5, begin=i * 2.5) + A("ry", "4;17", 5, begin=i * 2.5) + A("opacity", ".75;0", 5, begin=i * 2.5) + "</ellipse>" for i in range(1))
+        water += f'<ellipse cx="200" cy="316" rx="92" ry="9" fill="{glow(d, "pool", c, .5)}"/>'
+        body = P(arch(0), "none", 0, BG) + G(inside + water + art, extra='clip-path="url(#in)"')
         body += P(arch(0), c, 2.4) + P(arch(10), "#fff" if BG[1] == "0" else c, 1.2, extra='stroke-opacity=".35"')
         body += P(arch(0), "#fff" if BG[1] == "0" else FANUS, 3.2, extra='pathLength="100" stroke-dasharray="10 90"', inner=A("stroke-dashoffset", "100;0", 7))
         body += badge(200, 38, 32, c, kind)
@@ -763,7 +791,7 @@ def featured(theme):
         body += R(176, 392, 48, 3, c, rx=1.5)
         body += T(d, SANS, 200, 428, lines[0], 21, MUTED, "middle", maxw=350) + T(d, SANS, 200, 456, lines[1], 21, MUTED, "middle", maxw=350)
         w = BOLD.width(tag, 17) + 30
-        body += R(200 - w / 2, 478, w, 30, PANEL, c, 15) + T(d, BOLD, 200, 499, tag, 17, INK, "middle")
+        body += gbox(200 - w / 2, 478, w, 30, c, 15) + T(d, BOLD, 200, 499, tag, 17, INK, "middle")
         slug = {"Notchly": "notchly", "ClearDesk": "cleardesk"}.get(title, "seal")
         save(theme, f"arch-{slug}", 400, 540, f"{title}. {' '.join(lines)}", body, d)
 
@@ -861,7 +889,7 @@ def scope(theme):
             for row, line in enumerate(chips):
                 x = left
                 for item, cw in line:
-                    slab += R(x, top + row * 44, round(cw, 1), 36, PANEL, c, 18, 1.4) + T(d, BOLD, x + cw / 2, top + row * 44 + 25, item, size, INK, "middle")
+                    slab += gbox(x, top + row * 44, round(cw, 1), 36, c, 18) + T(d, BOLD, x + cw / 2, top + row * 44 + 25, item, size, INK, "middle")
                     x += cw + 10
             body += slab + badge(x0, round(mid), 24, c, kinds[i % 4])
             y += h + 26
