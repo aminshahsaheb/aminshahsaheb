@@ -191,8 +191,14 @@ def emblem(kind, cx, cy, k, c):
 
 
 def badge(cx, cy, r, c, kind):
-    return (P(star(cx, cy, r), c, max(1.5, r / 16), BG) + C(cx, cy, round(r * .64, 1), PANEL, c, 1, 'stroke-opacity=".45"')
-            + emblem(kind, cx, cy, round(r / 19, 3), c))
+    pts = [(cx + q * math.cos(a), cy + q * math.sin(a)) for q, a in
+           ((r if i % 2 == 0 else r * K, math.radians(i * 22.5 - 90)) for i in range(16))]
+    facets = "".join(f'<path d="M{cx} {cy}L{x1:.1f} {y1:.1f}L{x2:.1f} {y2:.1f}Z" fill="{"#fff" if i % 2 else "#000"}" opacity="{.34 if i % 2 else .2}"/>'
+                     for i, ((x1, y1), (x2, y2)) in enumerate(zip(pts, pts[1:] + pts[:1])))
+    gem = P(star(cx, cy, r * 1.17), c, .9, extra='stroke-opacity=".35"') + P(star(cx, cy, r), "none", 0, c) + facets
+    gem += P(star(cx, cy, r), "#fff", 1, extra='stroke-opacity=".6"') + C(cx, cy, round(r * .63, 1), BG, "#fff", 1, 'stroke-opacity=".4"')
+    gem += P(f"M{cx - r * .46:.1f} {cy - r * .2:.1f}A{r * .5:.1f} {r * .5:.1f} 0 0 1 {cx + r * .1:.1f} {cy - r * .49:.1f}", "#fff", max(1, r / 18), extra='stroke-opacity=".55"')
+    return gem + (emblem(kind, cx, cy, round(r / 19, 3), c) if kind else "")
 
 
 def corners(d, x, y, w, h, c, r=30):
@@ -208,11 +214,31 @@ def inlay(x, y, w, h, c, rx):
     return R(x + 6, y + 6, w - 12, h - 12, "none", c, rx - 5, 1, 'stroke-opacity=".28"')
 
 
+def glass(d, x, y, w, h, c, rx=22):
+    """Liquid glass: coloured light behind, lensed tiles, a refraction streak and a lit rim."""
+    dark, k = BG[1] == "0", f"g{x}_{y}_{w}_{h}"
+    c2 = BIZ if c == APPS else APPS
+    d[k] = f'<clipPath id="{k}">{R(x, y, w, h, "#000", rx=rx)}</clipPath>'
+    pane = grad(d, k + "p", "#FFFFFF", "#FFFFFF", False, .11 if dark else .9, .012 if dark else .25)
+    d[k + "r"] = (f'<linearGradient id="{k}r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="{.75 if dark else 1}"/>'
+                  f'<stop offset=".38" stop-color="{c}" stop-opacity=".22"/><stop offset=".68" stop-color="{c}" stop-opacity=".18"/>'
+                  f'<stop offset="1" stop-color="{c}" stop-opacity="1"/></linearGradient>')
+    inside = (f'<ellipse cx="{x + w * .18:.0f}" cy="{y}" rx="{w * .46:.0f}" ry="{min(h * .75, 250):.0f}" fill="{glow(d, k + "a", c, .46 if dark else .24)}"/>'
+              f'<ellipse cx="{x + w * .9:.0f}" cy="{y + h}" rx="{w * .4:.0f}" ry="{min(h * .7, 230):.0f}" fill="{glow(d, k + "b", c2, .3 if dark else .16)}"/>')
+    inside += R(x, y, w, h, tiles(d, k + "t", c, 64, .11), rx=0) + R(x, y, w, h, pane, rx=0)
+    inside += P(f"M{x + w * .6:.0f} {y}h{w * .11:.0f}L{x + w * .47:.0f} {y + h}h{-w * .11:.0f}Z", "none", 0, "#fff", extra=f'fill-opacity="{.035 if dark else .45}"')
+    out = R(x + 3, y + 6, w - 6, h - 2, "#000", rx=rx, extra=f'opacity="{.3 if dark else .09}"') + R(x, y, w, h, BG, rx=rx)
+    out += G(inside, extra=f'clip-path="url(#{k})"')
+    return out + R(x + 1, y + 1, w - 2, h - 2, "none", f"url(#{k}r)", rx - 1, 2) + R(x + 6, y + 6, w - 12, h - 12, "none", "#fff" if dark else c, rx - 5, 1, 'stroke-opacity=".09"')
+
+
+def beam(x, y, w, h, rx, c, dur=8):
+    """A bead of light that runs around the edge of the glass."""
+    return R(x + 1, y + 1, w - 2, h - 2, "none", c, rx - 1, 2.6, 'pathLength="100" stroke-dasharray="9 91"', A("stroke-dashoffset", "100;0", dur))
+
+
 def frame(d, x, y, w, h, c, rx=22, r=30):
-    light = glow(d, f"ll{x}{y}{w}", c, .17)
-    d[f"fc{w}{h}"] = f'<clipPath id="fc{w}{h}">{R(x, y, w, h, "#000", rx=rx)}</clipPath>'
-    lamp = f'<g clip-path="url(#fc{w}{h})"><ellipse cx="{x + w / 2}" cy="{y}" rx="{w * .46}" ry="{min(h * .55, 190)}" fill="{light}"/></g>'
-    return R(x, y, w, h, BG, rx=rx) + lamp + corners(d, x, y, w, h, c, r) + inlay(x, y, w, h, c, rx) + R(x, y, w, h, "none", LINE, rx, 1.8)
+    return glass(d, x, y, w, h, c, rx) + G(corners(d, x, y, w, h, c, r), extra='opacity=".55"')
 
 
 KIND = {"APPS": "apps", "FANUS": "fanus", "BIZ": "biz", "RES": "research"}
@@ -491,7 +517,7 @@ def card(theme, slug, title, branch, scene, l1, l2, stack, status):
     if slug not in WIDE:
         return
     d = {}
-    body = frame(d, 8, 8, 1184, 344, c, 24, 40) + stage_back(d, c, 520, 14, 666, 332) + f'<g transform="translate(523 56) scale(1.1)">{scene(d, c)}</g>'
+    body = frame(d, 8, 8, 1184, 344, c, 24, 40) + beam(8, 8, 1184, 344, 24, c, 10) + stage_back(d, c, 520, 14, 666, 332) + f'<g transform="translate(523 56) scale(1.1)">{scene(d, c)}</g>'
     body += badge(66, 74, 25, c, kind_of(slug, branch)) + T(d, SERIF, 104, 92, title, 50, INK) + R(46, 114, 120, 3, c, rx=1)
     body += T(d, SANS, 46, 164, l1, 27, MUTED, maxw=490) + T(d, SANS, 46, 200, l2, 27, MUTED, maxw=490)
     body += T(d, BOLD, 46, 256, stack, 21, c) + pill(d, 46 + BOLD.width(status, 19) + 30, 284, status, c)
@@ -503,6 +529,12 @@ def card(theme, slug, title, branch, scene, l1, l2, stack, status):
 # ---------------------------------------------------------------- page furniture
 def medallion(d, cx, cy, mobile=False):
     out = C(cx, cy, 205, glow(d, "med", FANUS, .2)) + C(cx, cy, 160, "none", LINE, 1.5)
+    at = lambda q, k: f"{cx + q * math.cos(k * math.pi / 8):.1f} {cy + q * math.sin(k * math.pi / 8):.1f}"
+    for i in range(16):
+        col = (APPS, FANUS, BIZ, RES)[i // 4]
+        for q0, q1, shift, o in ((58, 122, 0, ".17;.62;.17;.17"), (122, 150, .5, ".09;.36;.09;.09")):
+            out += P(f"M{at(q0, i + shift)}L{at(q1, i + .5 + shift)}L{at(q0, i + 1 + shift)}L{at(q0 * .72, i + .5 + shift)}Z", col, .8, col,
+                     extra='opacity=".17" stroke-opacity=".9"', inner=A("opacity", o, 6.4, "0;.12;.35;1", round(6.4 - i * .4 - shift * .8, 2)))
     out += G(P(star(cx, cy, 122), FANUS, 1.5) + P(star(cx, cy, 122, 22.5), FANUS, .8, extra='opacity=".45"'), spin(cx, cy, 120))
     out += G(P(star(cx, cy, 84, 11.25), BIZ, 1.5), spin(cx, cy, 80, True)) + G(P(star(cx, cy, 52), APPS, 1.5, PANEL), spin(cx, cy, 60))
     out += "".join(C(cx + 190 * math.cos(a), cy + 190 * math.sin(a), 1.6, FANUS, extra='opacity=".25"', inner=A("opacity", ".25;.9;.25", 3 + j % 4, begin=j * .37))
@@ -514,14 +546,18 @@ def medallion(d, cx, cy, mobile=False):
         line = f"M{x} {y}L{cx + (x - cx) * .42:.0f} {cy + (y - cy) * .42:.0f}"
         out += P(line, col, 1.5) + go(line, 3.4, col, 4, i * .85) + badge(x, y, 22, col, ["apps", "fanus", "biz", "research"][i])
         w = BOLD.width(name, 23) + 18
-        out += R(tx - w / 2, ty - 22, w, 31, BG, "none", 10) + T(d, BOLD, tx, ty, name, 23, INK, "middle")
+        out += R(tx - w / 2, ty - 22, w, 31, BG, "#fff" if BG[1] == "0" else LINE, 15, 1, 'fill-opacity=".55" stroke-opacity=".22"') + T(d, BOLD, tx, ty, name, 23, INK, "middle")
     return out
 
 
 def backdrop(d, w, h, rx=26):
-    return (R(1, 1, w - 2, h - 2, BG, LINE, rx) + R(1, 1, w - 2, h - 2, tiles(d, "bt", APPS, 72, .15), rx=rx)
-            + R(1, 1, w - 2, h - 2, grad(d, "fade", BG, BG, False, .97, .35), rx=rx)
-            + corners(d, 1, 1, w - 2, h - 2, FANUS, 46) + inlay(1, 1, w - 2, h - 2, FANUS, rx))
+    d["bk"] = f'<clipPath id="bk">{R(1, 1, w - 2, h - 2, "#000", rx=rx)}</clipPath>'
+    dark, lights = BG[1] == "0", ""
+    for i, (c, fx, fy) in enumerate(((APPS, .62, .08), (FANUS, .86, .45), (BIZ, .66, .96), (RES, .48, .55))):
+        x = w * fx
+        lights += (f'<ellipse cx="{x:.0f}" cy="{h * fy:.0f}" rx="{w * .24:.0f}" ry="{min(h * .42, 260):.0f}" fill="{glow(d, f"d{i}", c, .34 if dark else .2)}">'
+                   + A("cx", f"{x:.0f};{x + w * .07:.0f};{x - w * .05:.0f};{x:.0f}", 14 + i * 3) + "</ellipse>")
+    return glass(d, 1, 1, w - 2, h - 2, FANUS, rx) + G(lights, extra='clip-path="url(#bk)"') + G(corners(d, 1, 1, w - 2, h - 2, FANUS, 46), extra='opacity=".55"')
 
 
 def hero(theme):
@@ -555,8 +591,8 @@ def banners(theme):
         c = globals()[key]
         for suffix, w, h in (("", 1200, 132), ("-m", 600, 156)):
             d = {}
-            body = R(1, 1, w - 2, h - 2, BG, LINE, 20) + R(1, 1, w - 2, h - 2, tiles(d, "t", c, 44, .2), rx=20) + R(1, 1, w - 2, h - 2, grad(d, "f", BG, BG, False, 1, .2), rx=20)
-            body += inlay(1, 1, w - 2, h - 2, c, 20) + R(1, 24, 7, h - 48, c, rx=3)
+            body = glass(d, 1, 1, w - 2, h - 2, c, 20)
+            body += R(1, 24, 7, h - 48, c, rx=3) + beam(1, 1, w - 2, h - 2, 20, c, 11)
             if not suffix:
                 body += G(P(star(78, 66, 48), c, 1, extra='stroke-opacity=".4"'), spin(78, 66, 60)) + badge(78, 66, 38, c, "markets" if slug == "markets" else KIND.get(key, "research"))
                 body += T(d, SERIF, 142, 62, title, 42, INK) + T(d, SANS, 143, 100, line, 24, MUTED) + pill(d, 1164, 50, count, c)
@@ -612,14 +648,14 @@ def method(theme):
     body = backdrop(d, 1200, 230) + P("M130 88H1070", LINE, 3) + go("M130 88H1070", 7.5, INK, 8)
     for i, (n, sub, key) in enumerate(steps):
         x, c = 130 + i * 235, globals()[key]
-        body += G(P(star(x, 88, 46), c, 2, PANEL), spin(x, 88, 45, i % 2)) + T(d, SERIF, x, 101, str(i + 1), 36, INK, "middle")
+        body += badge(x, 88, 46, c, None) + T(d, SERIF, x, 101, str(i + 1), 36, INK, "middle")
         body += T(d, SERIF, x, 172, n, 30, INK, "middle") + T(d, SANS, x, 204, sub, 20, MUTED, "middle")
     save(theme, "method", 1200, 230, "Method: understand, frame, design, build, verify.", body, d)
     d = {}
     body = backdrop(d, 600, 620) + P("M100 72V548", LINE, 3) + go("M100 72V548", 7.5, INK, 8)
     for i, (n, sub, key) in enumerate(steps):
         y, c = 72 + i * 119, globals()[key]
-        body += P(star(100, y, 44), c, 2, PANEL) + T(d, SERIF, 100, y + 12, str(i + 1), 35, INK, "middle")
+        body += badge(100, y, 44, c, None) + T(d, SERIF, 100, y + 12, str(i + 1), 35, INK, "middle")
         body += T(d, SERIF, 180, y - 2, n, 40, INK) + T(d, SANS, 180, y + 36, sub, 27, MUTED)
     save(theme, "method-m", 600, 620, "Method: understand, frame, design, build, verify.", body, d)
 
@@ -653,7 +689,7 @@ def buttons(theme):
 def footer(theme):
     for name, w, h in (("footer", 1200, 150), ("footer-m", 600, 200)):
         d, cx = {}, w / 2
-        body = R(1, 1, w - 2, h - 2, BG, LINE, 24) + R(1, 1, w - 2, h - 2, tiles(d, "t", FANUS, 50, .22), rx=24)
+        body = glass(d, 1, 1, w - 2, h - 2, FANUS, 24)
         body += R(cx - min(300, cx - 14), 16, min(600, w - 28), h - 32, BG, extra='opacity=".86"', rx=20)
         if w > 600:
             body += T(d, SERIF, cx, 72, "Best Never Rest", 44, INK, "middle") + T(d, BOLD, cx, 114, "Strategy → Architecture → Product → Evidence", 21, FANUS, "middle")
@@ -668,7 +704,7 @@ def footer(theme):
 def cta(theme):
     for name, w, h in (("cta", 1200, 156), ("cta-m", 600, 264)):
         d = {}
-        body = frame(d, 2, 2, w - 4, h - 4, FANUS, 22, 34)
+        body = frame(d, 2, 2, w - 4, h - 4, FANUS, 22, 34) + beam(2, 2, w - 4, h - 4, 22, FANUS, 6)
         ring = lambda x, y: "".join(C(x, y, 18, "none", FANUS, 1.5, inner=A("r", "24;58", 3, begin=i * 1.5) + A("opacity", ".8;0", 3, begin=i * 1.5)) for i in range(2))
         if w > 600:
             body += ring(92, 78) + lantern(d, FANUS, 92, 84, .72)
@@ -707,6 +743,12 @@ def featured(theme):
         inside += R(0, 300, 400, 240, grad(d, "floor", BG, BG, True, 0, 1), rx=0) + R(0, 352, 400, 188, BG, rx=0)
         inside += "".join(C(x, y, 1.8, c, extra='opacity=".2"', inner=A("opacity", ".2;1;.2", 2.5 + i % 3, begin=i * .41))
                           for i, (x, y) in enumerate([(74, 150), (110, 108), (156, 92), (262, 100), (312, 130), (336, 196), (62, 236), (338, 268), (200, 112)]))
+        hub = lambda q, k: f"{200 + q * math.cos(math.pi * (1 + k / 8)):.1f} {222 + q * math.sin(math.pi * (1 + k / 8)):.1f}"
+        for i in range(8):
+            col = (c, BIZ, c, RES, c, APPS, c, FANUS)[i]
+            inside += P(f"M{hub(122, i)}L{hub(196, i)}A196 196 0 0 1 {hub(196, i + 1)}L{hub(122, i + 1)}A122 122 0 0 0 {hub(122, i)}Z",
+                        "#fff", 1, col, extra='fill-opacity=".22" stroke-opacity=".22"')
+            inside += P(f"M{hub(122, i)}L{hub(159, i + .5)}L{hub(122, i + 1)}M{hub(196, i)}L{hub(159, i + .5)}L{hub(196, i + 1)}", c, 1, extra='stroke-opacity=".5"')
         if kind == "fanus":
             art = lantern(d, c, 200, 208, 1.38)
         else:
@@ -714,7 +756,8 @@ def featured(theme):
             bezel = R(82, 0, 436, 192, "none", c, 24, 3.5) + P("M44 200H556L536 216H64Z", c, 3, PANEL) + P("M262 200h76l-8 7h-60Z", c, 1.5, BG)
             art = f'<g transform="translate(-10 138) scale(.7)">{scene(d, c)}{bezel}</g>'
         body = P(arch(0), "none", 0, BG) + G(inside + art, extra='clip-path="url(#in)"')
-        body += P(arch(0), c, 2.4) + P(arch(10), c, 1, extra='stroke-opacity=".45"')
+        body += P(arch(0), c, 2.4) + P(arch(10), "#fff" if BG[1] == "0" else c, 1.2, extra='stroke-opacity=".35"')
+        body += P(arch(0), "#fff" if BG[1] == "0" else FANUS, 3.2, extra='pathLength="100" stroke-dasharray="10 90"', inner=A("stroke-dashoffset", "100;0", 7))
         body += badge(200, 38, 32, c, kind)
         body += T(d, SERIF, 200, 376, title, 37, INK, "middle", maxw=350)
         body += R(176, 392, 48, 3, c, rx=1.5)
@@ -867,7 +910,7 @@ def release_chips(theme, data):
 def threads():
     """One transparent asset per colour, readable on light and dark pages alike."""
     for key, col, kind in (("gold", "#C28E22", "fanus"), ("blue", "#5A7BE8", "apps"), ("turq", "#1FA797", "biz"), ("coral", "#DC6656", "research")):
-        globals().update(BG="none", PANEL="none")
+        globals().update(BG="#0B1526", PANEL="none")  # dark gem centre reads on both themes
         d = {}
         body = ""
         for x0, x1 in ((60, 548), (1140, 652)):
