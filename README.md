@@ -85,7 +85,11 @@ Each colour marks one branch, from the map down to every card. Cards open their 
 <a href="https://github.com/aminshahsaheb/homebrew-tap#gh-dark-mode-only"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/v3/dark/card-homebrew-tap-still.svg"><img src="assets/v3/dark/card-homebrew-tap.svg" width="410" alt="Homebrew Tap. The cask that installs ClearDesk with one brew command. Built with Shell · Ruby cask. Status: Distribution." loading="lazy"></picture></a><a href="https://github.com/aminshahsaheb/homebrew-tap#gh-light-mode-only"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/v3/light/card-homebrew-tap-still.svg"><img src="assets/v3/light/card-homebrew-tap.svg" width="410" alt="Homebrew Tap. The cask that installs ClearDesk with one brew command. Built with Shell · Ruby cask. Status: Distribution." loading="lazy"></picture></a>
 </p>
 
-<p align="center"><a href="https://github.com/aminshahsaheb/notchly/releases/latest"><img src="https://img.shields.io/github/v/release/aminshahsaheb/notchly?style=for-the-badge&label=Notchly&color=3457C9&labelColor=0F1D3A" alt="Notchly latest release"></a> <a href="https://github.com/aminshahsaheb/cleardesk/releases/latest"><img src="https://img.shields.io/github/v/release/aminshahsaheb/cleardesk?style=for-the-badge&label=ClearDesk&color=3457C9&labelColor=0F1D3A" alt="ClearDesk latest release"></a> <a href="https://github.com/aminshahsaheb/vetro/releases/latest"><img src="https://img.shields.io/github/v/release/aminshahsaheb/vetro?style=for-the-badge&label=Vetro&color=3457C9&labelColor=0F1D3A" alt="Vetro latest release"></a></p>
+<p align="center">
+<a href="https://github.com/aminshahsaheb/notchly/releases/latest#gh-dark-mode-only"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/v3/dark/release-notchly-still.svg"><img src="assets/v3/dark/release-notchly.svg" width="270" alt="Notchly latest release"></picture></a><a href="https://github.com/aminshahsaheb/notchly/releases/latest#gh-light-mode-only"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/v3/light/release-notchly-still.svg"><img src="assets/v3/light/release-notchly.svg" width="270" alt="Notchly latest release"></picture></a>
+<a href="https://github.com/aminshahsaheb/cleardesk/releases/latest#gh-dark-mode-only"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/v3/dark/release-cleardesk-still.svg"><img src="assets/v3/dark/release-cleardesk.svg" width="270" alt="ClearDesk latest release"></picture></a><a href="https://github.com/aminshahsaheb/cleardesk/releases/latest#gh-light-mode-only"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/v3/light/release-cleardesk-still.svg"><img src="assets/v3/light/release-cleardesk.svg" width="270" alt="ClearDesk latest release"></picture></a>
+<a href="https://github.com/aminshahsaheb/vetro/releases/latest#gh-dark-mode-only"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/v3/dark/release-vetro-still.svg"><img src="assets/v3/dark/release-vetro.svg" width="270" alt="Vetro latest release"></picture></a><a href="https://github.com/aminshahsaheb/vetro/releases/latest#gh-light-mode-only"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/v3/light/release-vetro-still.svg"><img src="assets/v3/light/release-vetro.svg" width="270" alt="Vetro latest release"></picture></a>
+</p>
 
 Notchly needs macOS 14 or later; ClearDesk and Vetro need macOS 13 or later. Vetro supports Apple silicon and Intel, and is based on Brink by [MuhammadaliMS](https://github.com/MuhammadaliMS), credited in its repository.
 
@@ -209,11 +213,19 @@ A finished interface does not prove that a system works. A simulation, a bounded
 
 ## Principles
 
+<p align="center">
+<a href="https://github.com/aminshahsaheb#gh-dark-mode-only"><picture><source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="assets/v3/dark/principles-m-still.svg"><source media="(prefers-reduced-motion: reduce)" srcset="assets/v3/dark/principles-still.svg"><source media="(max-width: 600px)" srcset="assets/v3/dark/principles-m.svg"><img src="assets/v3/dark/principles.svg" width="100%" alt="Five lanterns, one for each principle: truth before presentation, clear boundaries, human agency, evidence over assumption, continuity without captivity"></picture></a><a href="https://github.com/aminshahsaheb#gh-light-mode-only"><picture><source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="assets/v3/light/principles-m-still.svg"><source media="(prefers-reduced-motion: reduce)" srcset="assets/v3/light/principles-still.svg"><source media="(max-width: 600px)" srcset="assets/v3/light/principles-m.svg"><img src="assets/v3/light/principles.svg" width="100%" alt="Five lanterns, one for each principle: truth before presentation, clear boundaries, human agency, evidence over assumption, continuity without captivity"></picture></a>
+</p>
+
 **Truth before presentation · Clear boundaries · Human agency · Evidence over assumption · Continuity without captivity**
 
 I use Persian geometric proportion as a source of structure: symmetry, radial forms, measured spacing and connected patterns, combined with grids, nodes and traces. The goal is to make relationships easier to see.
 
 ## Technical scope
+
+<p align="center">
+<a href="https://github.com/aminshahsaheb#gh-dark-mode-only"><picture><source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="assets/v3/dark/scope-m-still.svg"><source media="(prefers-reduced-motion: reduce)" srcset="assets/v3/dark/scope-still.svg"><source media="(max-width: 600px)" srcset="assets/v3/dark/scope-m.svg"><img src="assets/v3/dark/scope.svg" width="100%" alt="The stack drawn as layers: native software, web and services and data, all resting on verification and analysis"></picture></a><a href="https://github.com/aminshahsaheb#gh-light-mode-only"><picture><source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="assets/v3/light/scope-m-still.svg"><source media="(prefers-reduced-motion: reduce)" srcset="assets/v3/light/scope-still.svg"><source media="(max-width: 600px)" srcset="assets/v3/light/scope-m.svg"><img src="assets/v3/light/scope.svg" width="100%" alt="The stack drawn as layers: native software, web and services and data, all resting on verification and analysis"></picture></a>
+</p>
 
 | Layer | Used across these repositories |
 |---|---|
@@ -249,4 +261,4 @@ Personal receiving addresses for Bitcoin, BNB and USDT are listed with their exa
 
 <p align="center"><a href="https://github.com/aminshahsaheb/aminshahsaheb/actions/workflows/check-profile.yml"><img src="https://github.com/aminshahsaheb/aminshahsaheb/actions/workflows/check-profile.yml/badge.svg" alt="Profile self-check: links, images and wallet addresses"></a></p>
 
-<p align="center"><sub>Portfolio reviewed 25 December 2026 · <a href="https://github.com/aminshahsaheb/aminshahsaheb/blob/main/scripts/build_profile.py">Artwork source</a> · <a href="https://github.com/aminshahsaheb/aminshahsaheb/actions/workflows/build-profile.yml">Artwork build</a> · <a href="https://github.com/aminshahsaheb/aminshahsaheb/blob/main/scripts/check_profile.py">What the self-check verifies</a></sub></p>
+<p align="center"><sub>Portfolio reviewed 26 December 2026 · <a href="https://github.com/aminshahsaheb/aminshahsaheb/blob/main/scripts/build_profile.py">Artwork source</a> · <a href="https://github.com/aminshahsaheb/aminshahsaheb/actions/workflows/build-profile.yml">Artwork build</a> · <a href="https://github.com/aminshahsaheb/aminshahsaheb/blob/main/scripts/check_profile.py">What the self-check verifies</a></sub></p>
