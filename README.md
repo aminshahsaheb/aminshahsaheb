@@ -1,5 +1,7 @@
+<a name="top"></a>
+
 <p align="center">
-<a href="https://github.com/aminshahsaheb/aminshahsaheb#gh-dark-mode-only"><picture><source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="assets/v3/dark/hero-m-still.svg"><source media="(prefers-reduced-motion: reduce)" srcset="assets/v3/dark/hero-still.svg"><source media="(max-width: 600px)" srcset="assets/v3/dark/hero-m.svg"><img src="assets/v3/dark/hero.svg" width="100%" alt="Amin Shahsaheb. Systems builder, product engineer, researcher. Build with intent. Verify with care."></picture></a><a href="https://github.com/aminshahsaheb/aminshahsaheb#gh-light-mode-only"><picture><source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="assets/v3/light/hero-m-still.svg"><source media="(prefers-reduced-motion: reduce)" srcset="assets/v3/light/hero-still.svg"><source media="(max-width: 600px)" srcset="assets/v3/light/hero-m.svg"><img src="assets/v3/light/hero.svg" width="100%" alt="Amin Shahsaheb. Systems builder, product engineer, researcher. Build with intent. Verify with care."></picture></a>
+<a href="https://github.com/aminshahsaheb#gh-dark-mode-only"><picture><source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="assets/v3/dark/hero-m-still.svg"><source media="(prefers-reduced-motion: reduce)" srcset="assets/v3/dark/hero-still.svg"><source media="(max-width: 600px)" srcset="assets/v3/dark/hero-m.svg"><img src="assets/v3/dark/hero.svg" width="100%" alt="Amin Shahsaheb. Systems builder, product engineer, researcher. Build with intent. Verify with care."></picture></a><a href="https://github.com/aminshahsaheb#gh-light-mode-only"><picture><source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="assets/v3/light/hero-m-still.svg"><source media="(prefers-reduced-motion: reduce)" srcset="assets/v3/light/hero-still.svg"><source media="(max-width: 600px)" srcset="assets/v3/light/hero-m.svg"><img src="assets/v3/light/hero.svg" width="100%" alt="Amin Shahsaheb. Systems builder, product engineer, researcher. Build with intent. Verify with care."></picture></a>
 </p>
 
 <p align="center">
@@ -26,7 +28,7 @@ Product Engineering · Applied AI · Business Systems · Formal Methods · Evide
 </div>
 </details>
 
-<p align="center"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/v3/thread/thread-gold-still.svg"><img src="assets/v3/thread/thread-gold.svg" width="100%" alt=""></picture></p>
+<p align="center"><a href="#top" title="Back to top"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/v3/thread/thread-gold-still.svg"><img src="assets/v3/thread/thread-gold.svg" width="100%" alt="Back to top"></picture></a></p>
 
 ## Featured work
 
@@ -36,7 +38,7 @@ Product Engineering · Applied AI · Business Systems · Formal Methods · Evide
 <a href="https://github.com/aminshahsaheb/cleardesk#gh-dark-mode-only"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/v3/dark/arch-cleardesk-still.svg"><img src="assets/v3/dark/arch-cleardesk.svg" width="272" alt="ClearDesk. One glass button hides and restores your desktop icons. Homebrew, macOS 13 or later."></picture></a><a href="https://github.com/aminshahsaheb/cleardesk#gh-light-mode-only"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/v3/light/arch-cleardesk-still.svg"><img src="assets/v3/light/arch-cleardesk.svg" width="272" alt="ClearDesk. One glass button hides and restores your desktop icons. Homebrew, macOS 13 or later."></picture></a>
 </p>
 
-<p align="center"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/v3/thread/thread-blue-still.svg"><img src="assets/v3/thread/thread-blue.svg" width="100%" alt=""></picture></p>
+<p align="center"><a href="#top" title="Back to top"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/v3/thread/thread-blue-still.svg"><img src="assets/v3/thread/thread-blue.svg" width="100%" alt="Back to top"></picture></a></p>
 
 ## About
 
@@ -46,7 +48,7 @@ I work across software, business operations and research. I build native macOS p
 >
 > I do not treat a prototype as a finished product, a passing test as proof of market fit, or a model result as proof of real-world performance. The aim is to make systems understandable, testable and useful, and to make their limits visible.
 
-<p align="center"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/v3/thread/thread-turq-still.svg"><img src="assets/v3/thread/thread-turq.svg" width="100%" alt=""></picture></p>
+<p align="center"><a href="#top" title="Back to top"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/v3/thread/thread-turq-still.svg"><img src="assets/v3/thread/thread-turq.svg" width="100%" alt="Back to top"></picture></a></p>
 
 ## Start here
 
@@ -64,7 +66,7 @@ I work across software, business operations and research. I build native macOS p
 
 Each colour marks one branch, from the map down to every card. Cards open their repository, which is the source of truth for code, releases and status.
 
-<p align="center"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/v3/thread/thread-gold-still.svg"><img src="assets/v3/thread/thread-gold.svg" width="100%" alt=""></picture></p>
+<p align="center"><a href="#top" title="Back to top"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/v3/thread/thread-gold-still.svg"><img src="assets/v3/thread/thread-gold.svg" width="100%" alt="Back to top"></picture></a></p>
 
 ## Selected work
 
@@ -195,12 +197,12 @@ No strategy is established as profitable or independently validated. In Signal L
 
 </details>
 
-<p align="center"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/v3/thread/thread-coral-still.svg"><img src="assets/v3/thread/thread-coral.svg" width="100%" alt=""></picture></p>
+<p align="center"><a href="#top" title="Back to top"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/v3/thread/thread-coral-still.svg"><img src="assets/v3/thread/thread-coral.svg" width="100%" alt="Back to top"></picture></a></p>
 
 ## How I work
 
 <p align="center">
-<a href="https://github.com/aminshahsaheb/aminshahsaheb#gh-dark-mode-only"><picture><source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="assets/v3/dark/method-m-still.svg"><source media="(prefers-reduced-motion: reduce)" srcset="assets/v3/dark/method-still.svg"><source media="(max-width: 600px)" srcset="assets/v3/dark/method-m.svg"><img src="assets/v3/dark/method.svg" width="100%" alt="Method: understand, frame, design, build, verify" loading="lazy"></picture></a><a href="https://github.com/aminshahsaheb/aminshahsaheb#gh-light-mode-only"><picture><source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="assets/v3/light/method-m-still.svg"><source media="(prefers-reduced-motion: reduce)" srcset="assets/v3/light/method-still.svg"><source media="(max-width: 600px)" srcset="assets/v3/light/method-m.svg"><img src="assets/v3/light/method.svg" width="100%" alt="Method: understand, frame, design, build, verify" loading="lazy"></picture></a>
+<a href="https://github.com/aminshahsaheb#gh-dark-mode-only"><picture><source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="assets/v3/dark/method-m-still.svg"><source media="(prefers-reduced-motion: reduce)" srcset="assets/v3/dark/method-still.svg"><source media="(max-width: 600px)" srcset="assets/v3/dark/method-m.svg"><img src="assets/v3/dark/method.svg" width="100%" alt="Method: understand, frame, design, build, verify" loading="lazy"></picture></a><a href="https://github.com/aminshahsaheb#gh-light-mode-only"><picture><source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="assets/v3/light/method-m-still.svg"><source media="(prefers-reduced-motion: reduce)" srcset="assets/v3/light/method-still.svg"><source media="(max-width: 600px)" srcset="assets/v3/light/method-m.svg"><img src="assets/v3/light/method.svg" width="100%" alt="Method: understand, frame, design, build, verify" loading="lazy"></picture></a>
 </p>
 
 A finished interface does not prove that a system works. A simulation, a bounded model check and a real-world result are different kinds of evidence.
@@ -220,7 +222,7 @@ I use Persian geometric proportion as a source of structure: symmetry, radial fo
 | Data | PostgreSQL, Firebase, Redis |
 | Verification and analysis | TLA+, pytest, Playwright, statistical testing, numerical modelling |
 
-<p align="center"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/v3/thread/thread-blue-still.svg"><img src="assets/v3/thread/thread-blue.svg" width="100%" alt=""></picture></p>
+<p align="center"><a href="#top" title="Back to top"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/v3/thread/thread-blue-still.svg"><img src="assets/v3/thread/thread-blue.svg" width="100%" alt="Back to top"></picture></a></p>
 
 ## Connect
 
@@ -242,7 +244,7 @@ Personal receiving addresses for Bitcoin, BNB and USDT are listed with their exa
 </p>
 
 <p align="center">
-<a href="https://github.com/aminshahsaheb/aminshahsaheb#gh-dark-mode-only"><picture><source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="assets/v3/dark/footer-m.svg"><source media="(max-width: 600px)" srcset="assets/v3/dark/footer-m.svg"><img src="assets/v3/dark/footer.svg" width="100%" alt="Best Never Rest. Strategy, architecture, product, evidence." loading="lazy"></picture></a><a href="https://github.com/aminshahsaheb/aminshahsaheb#gh-light-mode-only"><picture><source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="assets/v3/light/footer-m.svg"><source media="(max-width: 600px)" srcset="assets/v3/light/footer-m.svg"><img src="assets/v3/light/footer.svg" width="100%" alt="Best Never Rest. Strategy, architecture, product, evidence." loading="lazy"></picture></a>
+<a href="https://github.com/aminshahsaheb#gh-dark-mode-only"><picture><source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="assets/v3/dark/footer-m.svg"><source media="(max-width: 600px)" srcset="assets/v3/dark/footer-m.svg"><img src="assets/v3/dark/footer.svg" width="100%" alt="Best Never Rest. Strategy, architecture, product, evidence." loading="lazy"></picture></a><a href="https://github.com/aminshahsaheb#gh-light-mode-only"><picture><source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="assets/v3/light/footer-m.svg"><source media="(max-width: 600px)" srcset="assets/v3/light/footer-m.svg"><img src="assets/v3/light/footer.svg" width="100%" alt="Best Never Rest. Strategy, architecture, product, evidence." loading="lazy"></picture></a>
 </p>
 
 <p align="center"><a href="https://github.com/aminshahsaheb/aminshahsaheb/actions/workflows/check-profile.yml"><img src="https://github.com/aminshahsaheb/aminshahsaheb/actions/workflows/check-profile.yml/badge.svg" alt="Profile self-check: links, images and wallet addresses"></a></p>
