@@ -1,11 +1,14 @@
 name: Build profile artwork
 on:
   push:
-    branches: [main, profile-next]
-    paths: ["scripts/build_profile.py", ".github/workflows/build-profile.yml"]
+    branches: [main]
+    paths: ["scripts/build_profile.py", "README.md", ".github/workflows/build-profile.yml"]
+  schedule:
+    - cron: "43 5 * * 1"  # Mondays: pick up new app releases
   workflow_dispatch:
 permissions:
   contents: write
+concurrency: build-profile
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -14,7 +17,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
       - run: pip install fonttools==4.67.0 uharfbuzz==0.57.0
-      - run: python scripts/build_profile.py
+      - run: python scripts/build_profile.py --releases
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

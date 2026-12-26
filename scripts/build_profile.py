@@ -1,18 +1,22 @@
 """Builds all profile artwork: dark + light themes, desktop + phone layouts.
 Type is converted to paths so it renders identically everywhere.
 Run: pip install fonttools uharfbuzz && python scripts/build_profile.py"""
+import json
 import math
 import random
 import re
+import sys
 import xml.etree.ElementTree as ET
 import urllib.request
+from datetime import date
 from pathlib import Path
 
 import uharfbuzz as hb
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.ttLib import TTFont
 
-OUT = Path(__file__).resolve().parents[1] / "assets" / "v3"
+ROOT = Path(__file__).resolve().parents[1]
+OUT = ROOT / "assets" / "v3"
 FONTS = "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/"
 
 # Persian tile glazes: night glaze for dark mode, porcelain for light mode.
@@ -179,6 +183,8 @@ def emblem(kind, cx, cy, k, c):
         g = P("M0 0L-7 -7M0 0L7 -7M0 0V8", c, 1.6) + R(-3.5, -3.5, 7, 7, c, rx=1.5) + "".join(C(x, y, 2.4, c) for x, y in ((-7, -7), (7, -7), (0, 8)))
     elif kind == "research":  # astrolabe
         g = C(0, 0, 9, "none", c, 1.7) + P("M-9 0H9M0 -9V9", c, .9) + P("M-5.5 5.5L5.5 -5.5", c, 2) + C(0, 0, 2, c)
+    elif kind == "data":    # stacked store
+        g = "".join(f'<ellipse cx="0" cy="{y}" rx="8" ry="3" fill="none" stroke="{c}" stroke-width="1.6"/>' for y in (-6, 0, 6)) + P("M-8 -6V6M8 -6V6", c, 1.6)
     else:                   # markets: candles
         g = P("M-6 -8V8M0 -9V5M6 -5V9", c, 1.3) + R(-8, -4, 4, 8, c, rx=1) + R(-2, -6, 4, 7, c, rx=1) + R(4, -1, 4, 6, c, rx=1)
     return f'<g transform="translate({cx} {cy}) scale({k})">{g}</g>'
@@ -719,6 +725,144 @@ def featured(theme):
         save(theme, f"arch-{slug}", 400, 540, f"{title}. {' '.join(lines)}", body, d)
 
 
+# ---------------------------------------------------------------- README is the source for the next two drawings
+def section(title):
+    return (ROOT / "README.md").read_text(encoding="utf-8").split(f"## {title}\n", 1)[1].split("\n## ", 1)[0]
+
+
+def two_lines(text):
+    words = text.split()
+    cuts = [(" ".join(words[:i]), " ".join(words[i:])) for i in range(1, len(words))]
+    return min(cuts, key=lambda c: max(SERIF.width(c[0], 29), SERIF.width(c[1], 29)))
+
+
+def principles(theme):
+    """Five lanterns on one cord: the principles are the lights the work is done by."""
+    names = [p.strip() for p in next(l for l in section("Principles").splitlines() if l.startswith("**")).strip("*").split("\u00b7")]
+
+    def lamp(d, x, y, scale, hang, i):
+        turn = C(x, y + 2, 92 * scale + 14, glow(d, "turn", "#FFC65C", .65), extra='opacity="0"',
+                 inner=A("opacity", "0;1;0;0;0;0", 10, "0;.1;.22;.5;.8;1", 10 - 2 * i))
+        sway = (f'<animateTransform attributeName="transform" type="rotate" values="-1.6 {x} {hang};1.6 {x} {hang};-1.6 {x} {hang}" '
+                f'dur="{6 + i * .5}s" begin="-{i * 1.3}s" repeatCount="indefinite"/>')
+        chain = P(f"M{x} {hang}V{y - 84 * scale:.0f}", FANUS, 1.8, extra='stroke-dasharray="1 5"')
+        return turn + G(chain + lantern(d, FANUS, x, y, scale), sway)
+
+    d = {}
+    xs = [150, 375, 600, 825, 1050]
+    body = frame(d, 2, 2, 1196, 396, FANUS, 24, 40)
+    cord = "M36 38Q93 74 150 58" + "".join(f"Q{a + 112} 100 {a + 225} 58" for a in xs[:-1]) + "Q1107 74 1164 38"
+    body += P(cord, FANUS, 2)
+    for i, (x, y, name) in enumerate(zip(xs, (182, 200, 216, 200, 182), names)):
+        body += lamp(d, x, y, .84, 58, i) + P(star(x, 58, 10), FANUS, 1.6, BG)
+        a, b = two_lines(name)
+        body += T(d, SERIF, x, 334, a, 29, INK, "middle", maxw=224) + T(d, SERIF, x, 370, b, 29, INK, "middle", maxw=224)
+    label = "Principles: " + ", ".join(names) + "."
+    save(theme, "principles", 1200, 400, label, body, d)
+    d = {}
+    body = frame(d, 2, 2, 596, 616, FANUS, 24, 36)
+    for i, name in enumerate(names):
+        y = 78 + i * 116
+        body += lamp(d, 94, y, .58, y - 80 if i else 4, i) + T(d, SERIF, 176, y + 10, name, 31, INK, maxw=400)
+    save(theme, "principles-m", 600, 620, label, body, d)
+
+
+def scope_rows():
+    rows = [[c.strip() for c in l.strip().strip("|").split("|")] for l in section("Technical scope").splitlines() if l.startswith("|")]
+    return [(r[0], [t.strip() for t in r[1].split(",")]) for r in rows[2:]]
+
+
+def wrap(items, size, avail):
+    lines, used = [[]], 0
+    for item in items:
+        w = BOLD.width(item, size) + 28
+        if used + w > avail and lines[-1]:
+            lines.append([])
+            used = 0
+        lines[-1].append((item, w))
+        used += w + 10
+    return lines
+
+
+def scope(theme):
+    """An architectural section: each layer rests on the next, verification is the foundation."""
+    rows, colors, kinds = scope_rows(), [APPS, BIZ, RES, FANUS], ["apps", "biz", "data", "research"]
+    label = "Technical scope. " + " ".join(f"{n}: {', '.join(t)}." for n, t in rows)
+    for name, w, size, left, avail in (("scope", 1200, 20, 448, 688), ("scope-m", 600, 22, 76, 466)):
+        phone = w == 600
+        d, body, y, mids = {}, "", 44, []
+        x0, x1 = (38, 562) if phone else (78, 1150)
+        for i, (title, tech) in enumerate(rows):
+            c, base = colors[i % 4], i == len(rows) - 1
+            chips = wrap(tech, size, avail)
+            h = len(chips) * 44 + (70 if phone else 30) + ((40 if phone else 16) if base else 0)
+            slab = P(f"M{x0} {y}l18 -16H{x1 + 18}l-18 16Z", c, 1.4, c, extra='fill-opacity=".22"')
+            slab += P(f"M{x1} {y}l18 -16v{h}l-18 16Z", c, 1.4, c, extra='fill-opacity=".10"')
+            slab += R(x0, y, x1 - x0, h, BG, c, 0, 1.8) + R(x0, y, x1 - x0, h, c, rx=0, extra='fill-opacity=".06"')
+            if base:  # section hatching marks the ground it all stands on
+                d["hatch"] = f'<pattern id="hatch" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V12" stroke="{c}" stroke-opacity=".4" stroke-width="2"/></pattern>'
+                slab += R(x0, y + h - 12, x1 - x0, 12, "url(#hatch)", rx=0)
+            mid = y + (32 if phone else h / 2 - (8 if base else 0))
+            mids.append(mid)
+            if phone:
+                slab += T(d, SERIF, x0 + 38, mid + 10, title, 30, INK, maxw=470)
+                if base:
+                    slab += T(d, SANS, x1 - 22, y + h - 24, "the foundation", 21, c, "end")
+            else:
+                lines = two_lines(title) if SERIF.width(title, 28) > 300 else (title,)
+                for n, line in enumerate(lines):
+                    slab += T(d, SERIF, x0 + 46, mid + 10 + (n - (len(lines) - 1) / 2) * 31, line, 28, INK, maxw=300)
+                if base:
+                    slab += T(d, SANS, x0 + 46, mid + 58, "the foundation", 19, c)
+            top = y + (60 if phone else (h - len(chips) * 44 - (16 if base else 0)) / 2 + 4)
+            for row, line in enumerate(chips):
+                x = left
+                for item, cw in line:
+                    slab += R(x, top + row * 44, round(cw, 1), 36, PANEL, c, 18, 1.4) + T(d, BOLD, x + cw / 2, top + row * 44 + 25, item, size, INK, "middle")
+                    x += cw + 10
+            body += slab + badge(x0, round(mid), 24, c, kinds[i % 4])
+            y += h + 26
+        light = f"M{x0} {mids[-1]:.0f}V{mids[0]:.0f}"
+        body = P(light, FANUS, 1.6, extra='stroke-dasharray="3 6"') + body
+        body += go(light, 5, INK, 4.5)
+        height = y + 2
+        save(theme, name, w, height, label, frame(d, 2, 2, w - 4, height - 4, FANUS, 24, 36) + body, d)
+
+
+# ---------------------------------------------------------------- release chips, refreshed weekly
+RELEASED = [("notchly", "Notchly"), ("cleardesk", "ClearDesk"), ("vetro", "Vetro")]
+
+
+def release_data(refresh):
+    path = OUT / "releases.json"
+    if refresh:
+        data = {"checked": date.today().isoformat()}
+        for repo, _ in RELEASED:
+            base = f"https://github.com/aminshahsaheb/{repo}/releases"
+            tag = urllib.request.urlopen(f"{base}/latest", timeout=30).geturl().rsplit("/tag/", 1)[1]
+            feed = urllib.request.urlopen(f"{base}.atom", timeout=30).read().decode()
+            entry = next(e for e in re.findall(r"<entry>.*?</entry>", feed, re.S) if f'/releases/tag/{tag}"' in e)
+            data[repo] = {"tag": tag, "date": re.search(r"<updated>(\d{4}-\d\d-\d\d)", entry).group(1)}
+        old = json.loads(path.read_text()) if path.exists() else {}
+        recent = lambda d: {r: (date.fromisoformat(d["checked"]) - date.fromisoformat(d[r]["date"])).days <= 30 for r, _ in RELEASED}
+        # only rewrite when a release or its "recent" light changes, so quiet weeks make no commit
+        if any(old.get(r) != data[r] for r, _ in RELEASED) or recent(old) != recent(data):
+            path.write_text(json.dumps(data, indent=1) + "\n", encoding="utf-8")
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def release_chips(theme, data):
+    for repo, title in RELEASED:
+        tag, day = data[repo]["tag"], date.fromisoformat(data[repo]["date"])
+        d = {}
+        body = frame(d, 4, 4, 392, 96, APPS, 20, 16) + badge(54, 52, 30, APPS, "apps")
+        body += T(d, SERIF, 98, 48, title, 31, INK) + T(d, SANS, 99, 80, f"released {day.day} {day:%b %Y}", 21, MUTED)
+        body += T(d, BOLD, 370, 48, tag, 29, APPS, "end")
+        if (date.fromisoformat(data["checked"]) - day).days <= 30:  # a live light for recent releases
+            body += C(362, 73, 6, GREEN) + C(362, 73, 6, "none", GREEN, 2, inner=A("r", "6;16", 2.4) + A("opacity", ".9;0", 2.4))
+        save(theme, f"release-{repo}", 400, 104, f"{title} latest release {tag}", body, d)
+
+
 # ---------------------------------------------------------------- the thread between sections
 def threads():
     """One transparent asset per colour, readable on light and dark pages alike."""
@@ -735,6 +879,8 @@ def threads():
 
 
 if __name__ == "__main__":
+    OUT.mkdir(parents=True, exist_ok=True)
+    releases = release_data("--releases" in sys.argv)
     for theme, palette in THEMES.items():
         globals().update(palette)
         hero(theme)
@@ -745,6 +891,9 @@ if __name__ == "__main__":
         footer(theme)
         cta(theme)
         featured(theme)
+        principles(theme)
+        scope(theme)
+        release_chips(theme, releases)
         for project in PROJECTS:
             card(theme, *project)
     threads()
