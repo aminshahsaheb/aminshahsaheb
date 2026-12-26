@@ -20,7 +20,7 @@ THEMES = {
     "dark": dict(BG="#0B1526", PANEL="#111F36", LINE="#263A60", INK="#F3EEE2", MUTED="#9DAAC0",
                  APPS="#7B9AFF", FANUS="#E9B44C", BIZ="#3FC5B7", RES="#EC8070", PINK="#E58AB8", GREEN="#63C794"),
     "light": dict(BG="#F8FAFD", PANEL="#EAF0F9", LINE="#C9D5E9", INK="#0F1D3A", MUTED="#4C5B78",
-                  APPS="#3457C9", FANUS="#9A6708", BIZ="#0C7A6F", RES="#B94434", PINK="#B03E75", GREEN="#1F7A4B"),
+                  APPS="#3457C9", FANUS="#8C5D05", BIZ="#0C7A6F", RES="#B94434", PINK="#B03E75", GREEN="#1F7A4B"),
 }
 K = math.cos(math.pi / 4) / math.cos(math.pi / 8)  # exact inner radius of two interlaced squares
 
@@ -158,8 +158,9 @@ def save(theme, name, w, h, label, body, d):
     svg = (f'<svg xmlns="{SVG_NS}" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="{label}">'
            f'<defs>{"".join(d.values())}</defs>{body}</svg>')
     (OUT / theme / f"{name}.svg").write_text(svg, encoding="utf-8")
+    copy = OUT / theme / f"{name}-still.svg"
     if "<animate" in svg:
-        (OUT / theme / f"{name}-still.svg").write_text(still(svg), encoding="utf-8")
+        copy.write_text(still(svg), encoding="utf-8")
 
 
 def chip(d, cx, y, text, c, size=15, w=None):
@@ -262,9 +263,9 @@ def s_vetro(d, c):
         cx, cy = x + w / 2, y + h / 2
         out += G(f'<ellipse cx="{cx}" cy="{cy}" rx="{max(w, 40) * .75}" ry="{max(h, 40) * .75}" fill="{glow(d, "v%d" % i, col, .55)}"/>' + R(x, y, w, h, col, rx=3), a)
         if i < 2:
-            out += T(d, BOLD, tx, ty + 6, name, 17, col, "middle")
+            out += T(d, BOLD, tx, ty + 6, name, 19, col, "middle")
         else:
-            out += T(d, BOLD, tx, 46 if i == 2 else 154, name, 15, col, "middle")
+            out += T(d, BOLD, tx, 48 if i == 2 else 154, name, 19, col, "middle")
     finger = C(408, 130, 13, INK, extra='opacity=".9"', inner=A("cy", "134;58;58;134", 4, "0;.45;.6;1"))
     hud = R(232, 76, 136, 34, BG, LINE, 17) + P("M247 89h5l7-6v20l-7-6h-5z", "#4E9BFF", 1.5, "#4E9BFF")
     hud += R(270, 90, 84, 6, LINE, rx=3) + R(270, 90, 22, 6, "#4E9BFF", rx=3, inner=A("width", "18;80;80;18", 4, "0;.45;.6;1"))
@@ -276,7 +277,7 @@ def s_tap(d, c):
     out += "".join(C(82 + i * 17, 44, 5, col) for i, col in enumerate(["#FF5F57", "#FEBC2E", "#28C840"])) + P("M60 62H404", "#27324A")
     d["type"] = f'<clipPath id="type"><rect x="78" y="76" height="30" width="300">{A("width", "300;300;0;300;300", 6, "0;.45;.47;.8;1")}</rect></clipPath>'
     out += G(T(d, SANS, 80, 97, "$ brew install --cask cleardesk", 20, "#F3EEE2"), extra='clip-path="url(#type)"')
-    done = P("M82 130l7 7 13-14", "#4FD18B", 3.5) + T(d, SANS, 112, 137, "cleardesk was installed", 18, "#4FD18B")
+    done = P("M82 130l7 7 13-14", "#4FD18B", 3.5) + T(d, SANS, 112, 137, "cleardesk was installed", 19, "#4FD18B")
     out += G(done, A("opacity", "1;1;0;0;1;1", 6, "0;.45;.47;.8;.85;1"))
     box = P("M452 80l44-22l44 22v52l-44 22l-44-22z", c, 2.5, PANEL) + P("M452 80l44 22l44-22M496 102v52", c, 2.5)
     orb = C(496, 34, 17, grad(d, "orb", "#B7A6FF", "#4B45C6", True), "#E6E0FF", 2, inner=A("cy", "26;26;80;80;26", 6, "0;.4;.56;.96;1")) 
@@ -299,14 +300,14 @@ def s_lantern(d, c):
     out = lantern(d, c, 300, 98, 1.06)
     for i, (name, x, y) in enumerate([("truth", 112, 36), ("evidence", 112, 136), ("flattery", 488, 36), ("memory", 488, 136)]):
         path = f"M{x + (48 if x < 300 else -48)} {y + 14}Q{300} {y + 14} 300 98"
-        out += P(path, LINE, 1.5, extra='stroke-dasharray="3 6"') + go(path, 3.2, c, 4, i * .8) + chip(d, x, y, name, c, 16, 96)
+        out += P(path, LINE, 1.5, extra='stroke-dasharray="3 6"') + go(path, 3.2, c, 4, i * .8) + chip(d, x, y - 2, name, c, 19, 108)
     return out
 
 
 def s_chat(d, c):
     out = ""
     for x, name in [(62, "session one"), (332, "session two")]:
-        out += R(x, 14, 206, 150, PANEL, LINE, 16) + T(d, SANS, x + 103, 182, name, 14, MUTED, "middle")
+        out += R(x, 14, 206, 150, PANEL, LINE, 16) + T(d, SANS, x + 103, 184, name, 19, MUTED, "middle")
     out += R(78, 32, 122, 30, BG, LINE, 14) + R(92, 44, 88, 6, MUTED, rx=3) + R(132, 74, 122, 30, BG, c, 14) + R(146, 86, 90, 6, c, rx=3)
     out += R(348, 32, 122, 30, BG, LINE, 14) + R(362, 44, 70, 6, MUTED, rx=3) + R(410, 74, 112, 30, BG, c, 14)
     out += "".join(C(448 + i * 18, 89, 4.5, c, inner=A("opacity", ".2;1;.2", 1.3, begin=i * .22)) for i in range(3))
@@ -318,7 +319,7 @@ def s_chat(d, c):
 
 def s_presence(d, c):
     out = R(72, 14, 456, 164, PANEL, LINE, 16)
-    out += "".join(chip(d, 140 + i * 118, 28, n, c, 14, 104) for i, n in enumerate(["/", "/presence", "/api/v1"]))
+    out += "".join(chip(d, 148 + i * 134, 26, n, c, 19, 122) for i, n in enumerate(["/", "/presence", "/api/v1"]))
     d["ecg"] = '<clipPath id="ecg"><rect x="90" y="66" width="270" height="96"/></clipPath>'
     beat = "h40l10-8l10 8h14l8 22l12-56l12 48l8-14h21"
     wave = P("M90 122" + beat * 4, c, 2.5)
@@ -333,14 +334,14 @@ def s_blueprint(d, c):
     out = R(72, 10, 456, 174, "none", LINE, 14)
     out += "".join(P(f"M{x} 10V184", LINE, .6) for x in range(100, 528, 28)) + "".join(P(f"M72 {y}H528", LINE, .6) for y in range(38, 184, 28))
     for i, n in enumerate(["architecture", "state", "api", "ledger"]):
-        x = 134 + i * 110
-        out += R(x - 50, 20, 100, 26, BG, LINE, 7) + R(x - 50, 20, 100, 26, "none", c, 7, 2, inner=A("opacity", "1;0;0;0", 8, "0;.25;.6;1", i * 2)) + T(d, SANS, x, 38, n, 14, INK, "middle")
+        x, hw = [(146, 64), (268, 50), (374, 50), (480, 50)][i][0], [64, 50, 50, 50][i]
+        out += R(x - hw, 18, 2 * hw, 30, BG, LINE, 7) + R(x - hw, 18, 2 * hw, 30, "none", c, 7, 2, inner=A("opacity", "1;0;0;0", 8, "0;.25;.6;1", i * 2)) + T(d, SANS, x, 39, n, 19, INK, "middle")
     wires = "M300 92V112M170 134V112H430V134"
     out += P(wires, c, 2, extra='pathLength="100" stroke-dasharray="100"', inner=A("stroke-dashoffset", "0;0;100;0", 6, "0;.6;.61;1"))
     for x, y, n in [(300, 62, "core"), (170, 134, "presence"), (430, 134, "blueprint")]:
-        out += R(x - 62, y, 124, 32, BG, c, 6, 2) + T(d, BOLD, x, y + 21, n, 16, INK, "middle")
+        out += R(x - 62, y, 124, 32, BG, c, 6, 2) + T(d, BOLD, x, y + 23, n, 19, INK, "middle")
     cur = C(0, 0, 13, "none", INK, 2) + P("M-20 0h12M8 0h12M0 -20v12M0 8v12", INK, 2)
-    return out + f'<g opacity=".8">{cur}<animateMotion path="M300 78L170 150L430 150Z" dur="9s" repeatCount="indefinite"/></g>'
+    return out + f'<g opacity=".8">{cur}<animateMotion path="M232 98L368 98L300 172Z" dur="9s" repeatCount="indefinite"/></g>'
 
 
 def s_prereg(d, c):
@@ -348,7 +349,7 @@ def s_prereg(d, c):
         g = "".join(C(x0 + (i % cols) * 14, 22 + (i // cols) * 13, 4.2, c if i in hits else LINE) for i in range(cols * 10))
         for i in hits:
             g += C(x0 + (i % cols) * 14, 22 + (i // cols) * 13, 8, "none", c, 2, inner=A("r", "6;13;6", 2) + A("opacity", "1;.2;1", 2))
-        return g + T(d, BOLD, x0 + (cols - 1) * 7, 172, label, 16, INK, "middle")
+        return g + T(d, BOLD, x0 + (cols - 1) * 7, 174, label, 19, INK, "middle")
 
     out = grid(92, 10, {44}, "1 of 100 flagged") + grid(312, 15, {32, 108}, "2 of 150 flagged")
     return out + P("M265 16V176", LINE, 1.5, extra='stroke-dasharray="4 6"')
@@ -356,13 +357,13 @@ def s_prereg(d, c):
 
 def s_market(d, c):
     out = ""
-    spots = [("retail", 112, 30), ("service", 112, 94), ("repair", 112, 158), ("food", 488, 30), ("wholesale", 488, 94), ("manufacturing", 488, 158)]
+    spots = [("retail", 108, 30), ("service", 108, 94), ("repair", 108, 158), ("food", 492, 30), ("wholesale", 492, 94), ("manufacturing", 492, 158)]
     for i, (name, x, y) in enumerate(spots):
-        path = f"M300 94C{220 if x < 300 else 380} 94 {240 if x < 300 else 360} {y} {x + (62 if x < 300 else -62)} {y}"
-        out += P(path, LINE, 2) + go(path, 3, c, 4.5, i * .5) + R(x - 62, y - 17, 124, 34, PANEL, c, 10) + T(d, BOLD, x, y + 6, name, 16, INK, "middle")
+        path = f"M300 94C{220 if x < 300 else 380} 94 {240 if x < 300 else 360} {y} {x + (74 if x < 300 else -74)} {y}"
+        out += P(path, LINE, 2) + go(path, 3, c, 4.5, i * .5) + R(x - 74, y - 18, 148, 36, PANEL, c, 10) + T(d, BOLD, x, y + 7, name, 19, INK, "middle")
     out += C(300, 94, 92, glow(d, "mg", c, .35))
     out += G(P(star(300, 94, 62), c, 2, PANEL), spin(300, 94, 50)) + P(star(300, 94, 48, 22.5), c, 1, extra='opacity=".5"')
-    return out + T(d, BOLD, 300, 91, "shared", 18, INK, "middle") + T(d, BOLD, 300, 112, "core", 18, INK, "middle")
+    return out + T(d, BOLD, 300, 91, "shared", 20, INK, "middle") + T(d, BOLD, 300, 113, "core", 20, INK, "middle")
 
 
 def s_fcf(d, c):
@@ -371,9 +372,9 @@ def s_fcf(d, c):
     out = P(loop, LINE, 2.5) + P("".join(f"M{x} {y}L300 100" for x, y, _ in nodes), c, 1.2, extra='stroke-dasharray="3 6"')
     out += go(loop, 6, c, 8) + go(loop, 6, INK, 5, 3)
     for x, y, n in nodes:
-        out += chip(d, x, y - 16, n, c, 17, 134)
+        out += chip(d, x, y - 17, n, c, 19, 148)
     out += C(300, 100, 30, PANEL, c, 2) + P("M287 100l9 9l18-19", c, 4, inner=A("opacity", "1;1;0;0;1", 3, "0;.6;.65;.85;1"))
-    return out + T(d, SANS, 300, 172, "evidence held outside the claimant", 15, MUTED, "middle")
+    return out + T(d, SANS, 300, 172, "evidence held outside the claimant", 19, MUTED, "middle")
 
 
 def s_polity(d, c):
@@ -383,7 +384,7 @@ def s_polity(d, c):
         x = 196 + i * 104
         out += R(x - 22, 58, 44, 8, INK, rx=2) + R(x - 15, 68, 30, 76, PANEL, c, 3, 2)
         out += "".join(P(f"M{x + k} 72V140", c, 1, extra='opacity=".6"') for k in (-6, 0, 6))
-        out += R(x - 22, 142, 44, 8, INK, rx=2) + T(d, BOLD, x, 182, n, 16, INK, "middle")
+        out += R(x - 22, 142, 44, 8, INK, rx=2) + T(d, BOLD, x, 184, n, 19, INK, "middle")
         out += C(x, 106, 40, glow(d, "pl%d" % i, c, .6), inner=A("opacity", "0;1;0;0", 6, "0;.17;.34;1", i * 2))
     return out
 
@@ -392,7 +393,7 @@ def s_cells(d, c):
     rnd = random.Random(11)
     out = C(300, 96, 108, glow(d, "cg", c, .3))
     for _ in range(26):
-        x, y = rnd.choice([rnd.randint(70, 190), rnd.randint(410, 530)]), rnd.randint(14, 176)
+        x, y = rnd.choice([rnd.randint(70, 190), rnd.randint(410, 530)]), rnd.randint(14, 154)
         out += C(x, y, rnd.choice([3, 4, 5]), MUTED, extra='opacity=".45"', inner=A("cy", f"{y};{y - 12};{y}", rnd.randint(4, 8)))
     for r, w in ((76, 2.5), (66, 1.5)):
         out += C(300, 96, r, "none", c, w, inner=A("r", f"{r};{r + 5};{r - 2};{r}", 5))
@@ -400,7 +401,7 @@ def s_cells(d, c):
     for i, (x, y, col) in enumerate([(276, 70, INK), (326, 90, INK), (282, 116, INK), (318, 132, RES), (300, 94, INK)]):
         strand = "".join(C(x + j * 8 - 16, y + math.sin(j * 1.4) * 5, 4.5, col) for j in range(5))
         out += G(strand, spin(x, y, 9 + i * 3, i % 2))
-    out += T(d, SANS, 126, 176, "molecules", 14, MUTED, "middle") + P("M372 56L420 30", MUTED, 1) + T(d, SANS, 426, 30, "protocell", 15, INK)
+    out += T(d, SANS, 128, 180, "molecules", 19, MUTED, "middle") + P("M372 56L420 30", MUTED, 1) + T(d, SANS, 426, 32, "protocell", 19, INK)
     return out
 
 
@@ -411,8 +412,8 @@ def s_mod9(d, c):
     out += P(seq([1, 2, 4, 8, 7, 5, 1]), c, 2.5, extra='pathLength="100" stroke-dasharray="100"', inner=A("stroke-dashoffset", "0;0;100;0", 8, "0;.5;.51;1"))
     out += P(seq([3, 6, 9, 3]), BIZ, 1.5, extra='stroke-dasharray="4 5"') + go(seq([1, 2, 4, 8, 7, 5, 1]), 8, INK, 4)
     for n, (x, y) in p.items():
-        out += C(x, y, 13, PANEL, BIZ if n % 3 == 0 else c, 2) + T(d, BOLD, x, y + 6, str(n), 17, INK, "middle")
-    return out + T(d, BOLD, 128, 90, "×2 mod 9", 18, c, "middle") + T(d, SANS, 128, 112, "1 2 4 8 7 5", 15, MUTED, "middle") + T(d, BOLD, 472, 90, "3 6 9", 18, BIZ, "middle") + T(d, SANS, 472, 112, "a base-10 effect", 15, MUTED, "middle")
+        out += C(x, y, 13, PANEL, BIZ if n % 3 == 0 else c, 2) + T(d, BOLD, x, y + 7, str(n), 19, INK, "middle")
+    return out + T(d, BOLD, 128, 90, "×2 mod 9", 21, c, "middle") + T(d, SANS, 128, 118, "1 2 4 8 7 5", 19, MUTED, "middle") + T(d, BOLD, 472, 90, "3 6 9", 21, BIZ, "middle") + T(d, SANS, 472, 118, "a base-10 effect", 19, MUTED, "middle")
 
 
 def s_signal(d, c):
@@ -427,7 +428,7 @@ def s_signal(d, c):
         out += G(body, A("opacity", "1;1;0;0;1;1", 9, f"0;.45;.48;{.50 + i * .027:.3f};{.52 + i * .027:.3f};1"))
         prev = y
     out += P("M331 16V178", FANUS, 2, extra='stroke-dasharray="6 6"')
-    return out + T(d, BOLD, 318, 34, "rules written", 15, FANUS, "end") + T(d, BOLD, 345, 170, "tested forward", 15, INK)
+    return out + T(d, BOLD, 318, 36, "rules written", 19, FANUS, "end") + T(d, BOLD, 345, 172, "tested forward", 19, INK)
 
 
 def s_engine(d, c):
@@ -437,9 +438,9 @@ def s_engine(d, c):
     for i, n in enumerate(steps):
         x = 96 + i * 136
         out += P(star(x, 78, 27), c, 2, PANEL) + P(f"M{x - 9} 78l7 7l12-14", c, 3.5, inner=A("opacity", "1;1;.15;1;1", 4, "0;.6;.7;.85;1", i))
-        out += T(d, BOLD, x, 126, n, 15, INK, "middle")
-    out += R(218, 146, 164, 34, BG, c, 17, 2) + R(234, 160, 16, 12, c, rx=3) + P("M237 160v-4a5 5 0 0 1 10 0v4", c, 2)
-    return out + T(d, BOLD, 312, 169, "places no orders", 15, INK, "middle")
+        out += T(d, BOLD, x, 128, n, 19, INK, "middle")
+    out += R(196, 146, 208, 36, BG, c, 18, 2) + R(214, 161, 16, 12, c, rx=3) + P("M217 161v-4a5 5 0 0 1 10 0v4", c, 2)
+    return out + T(d, BOLD, 310, 171, "places no orders", 19, INK, "middle")
 
 
 # slug, title, branch, scene, two lines, stack, status
@@ -469,8 +470,8 @@ def stage_back(d, c, x, y, w, h):
 
 
 def pill(d, right, y, text, c):
-    w = BOLD.width(text, 18) + 30
-    return R(right - w, y, w, 30, PANEL, c, 15) + C(right - w + 14, y + 15, 3.5, c) + T(d, BOLD, right - w + 23, y + 21, text, 18, INK)
+    w = BOLD.width(text, 19) + 30
+    return R(right - w, y, w, 31, PANEL, c, 15) + C(right - w + 14, y + 15.5, 3.5, c) + T(d, BOLD, right - w + 23, y + 22, text, 19, INK)
 
 
 def card(theme, slug, title, branch, scene, l1, l2, stack, status):
@@ -478,7 +479,7 @@ def card(theme, slug, title, branch, scene, l1, l2, stack, status):
     body = frame(d, 8, 8, 584, 388, c) + stage_back(d, c, 14, 14, 572, 206) + f'<g transform="translate(0 24)">{scene(d, c)}</g>'
     body += R(36, 222, 528, 2, grad(d, "rule", c, c, False, 1, 0), rx=1)
     body += T(d, SERIF, 34, 266, title, 37, INK) + T(d, SANS, 34, 300, l1, 22, MUTED, maxw=532) + T(d, SANS, 34, 328, l2, 22, MUTED, maxw=532)
-    body += T(d, BOLD, 34, 371, stack, 17, c, maxw=340) + pill(d, 566, 350, status, c)
+    body += T(d, BOLD, 34, 371, stack, 19, c, maxw=340) + pill(d, 566, 350, status, c)
     body += badge(548, 254, 23, c, kind_of(slug, branch))
     save(theme, f"card-{slug}", 600, 404, f"{title}. {l1} {l2} {status}.", body, d)
     if slug not in WIDE:
@@ -487,7 +488,7 @@ def card(theme, slug, title, branch, scene, l1, l2, stack, status):
     body = frame(d, 8, 8, 1184, 344, c, 24, 40) + stage_back(d, c, 520, 14, 666, 332) + f'<g transform="translate(523 56) scale(1.1)">{scene(d, c)}</g>'
     body += badge(66, 74, 25, c, kind_of(slug, branch)) + T(d, SERIF, 104, 92, title, 50, INK) + R(46, 114, 120, 3, c, rx=1)
     body += T(d, SANS, 46, 164, l1, 27, MUTED, maxw=490) + T(d, SANS, 46, 200, l2, 27, MUTED, maxw=490)
-    body += T(d, BOLD, 46, 256, stack, 21, c) + pill(d, 46 + BOLD.width(status, 18) + 30, 284, status, c)
+    body += T(d, BOLD, 46, 256, stack, 21, c) + pill(d, 46 + BOLD.width(status, 19) + 30, 284, status, c)
     if slug == "Fanus-Living-Seal":
         body += T(d, FARSI, 104 + SERIF.width(title, 50) + 18, 92, "فانوس", 34, c)
     save(theme, f"wide-{slug}", 1200, 360, f"{title}. {l1} {l2} {status}.", body, d)
@@ -638,7 +639,8 @@ def buttons(theme):
         ("addresses", "Addresses", "Networks and checks", "APPS", "list")]:
         c, d = globals()[key], {}
         body = frame(d, 6, 6, 388, 112, c, 20, 18) + C(62, 62, 52, glow(d, "g", c, .28)) + P(star(62, 62, 38), c, 1.2, extra='opacity=".55"', inner=spin(62, 62, 40))
-        body += icon(kind, c) + T(d, SERIF, 118, 58, name, 33, INK) + T(d, SANS, 118, 91, sub, 23, MUTED, maxw=250) + R(374, 46, 4, 32, c, rx=2)
+        big = slug in ("instagram", "whatsapp", "telegram", "card")
+        body += icon(kind, c) + T(d, SERIF, 116, 58, name, 38 if big else 33, INK) + T(d, SANS, 116, 95 if big else 91, sub, 28 if big else 23, MUTED, maxw=262) + R(374, 46, 4, 32, c, rx=2)
         save(theme, f"btn-{slug}", 400, 124, f"{name}: {sub}", body, d)
 
 
@@ -728,7 +730,7 @@ def threads():
             d[f"f{x0}"] = (f'<linearGradient id="f{x0}" gradientUnits="userSpaceOnUse" x1="{x0}" y1="0" x2="{x1}" y2="0">'
                            f'<stop offset="0" stop-color="{col}" stop-opacity="0"/><stop offset="1" stop-color="{col}"/></linearGradient>')
             body += R(min(x0, x1), 31, abs(x1 - x0), 2, f"url(#f{x0})", rx=1) + go(f"M{x0} 32H{x1}", 5, col, 3.5)
-        body += "".join(P(f"M{x} 26l6 6l-6 6l-6-6Z", col, 1.6) for x in (520, 680)) + badge(600, 32, 28, col, kind)
+        body += P("M520 26l6 6l-6 6l-6-6Z", col, 1.6) + C(680, 32, 11, "none", col, 1.6) + P("M675 34l5-5l5 5", col, 2) + badge(600, 32, 28, col, kind)
         save("thread", f"thread-{key}", 1200, 64, "", body, d)
 
 

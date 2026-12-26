@@ -1,6 +1,8 @@
 """Fails if the profile is broken: missing images, dead repository links, or a
-wallet address that differs from the reviewed one. Change ADDRESSES only when you
+wallet address that differs from the reviewed one, or a project status that
+no longer matches the one drawn on its card. Change ADDRESSES only when you
 have changed a wallet on purpose and checked every character."""
+import ast
 import hashlib
 import re
 import sys
@@ -49,5 +51,17 @@ for repo in set(re.findall(r"https://github\.com/aminshahsaheb/([A-Za-z0-9_-]+)"
                 errors.append(f"repository link fails: {repo} ({exc})")
             else:
                 time.sleep(10)
-print("\n".join(errors) or f"ok: {len(found)} addresses, images and repository links verified")
+# one source of truth: the status in build_profile.py must match the README text
+source = ast.parse((ROOT / "scripts/build_profile.py").read_text(encoding="utf-8"))
+projects = next(n.value for n in source.body if isinstance(n, ast.Assign) and getattr(n.targets[0], "id", "") == "PROJECTS")
+for row in projects.elts:
+    slug, status = row.elts[0].value, row.elts[-1].value
+    link = re.escape(f"https://github.com/aminshahsaheb/{slug}")
+    table = re.search(rf"^\| \[[^\]]+\]\({link}\) \|[^|]*\| ([^|]+?) \|$", text, re.M)
+    if table and table.group(1) != status:
+        errors.append(f"{slug}: table says '{table.group(1)}', card says '{status}'")
+    for said in re.findall(rf'(?:card|wide)-{re.escape(slug)}\.svg" width="[^"]*" alt="[^"]*Status: ([^."]+)\.', text):
+        if said != status:
+            errors.append(f"{slug}: image description says '{said}', card says '{status}'")
+print("\n".join(errors) or f"ok: {len(found)} addresses, images, repository links and project statuses verified")
 sys.exit(1 if errors else 0)
