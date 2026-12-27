@@ -2,7 +2,7 @@ name: Build profile artwork
 on:
   push:
     branches: [main]
-    paths: ["scripts/build_profile.py", "README.md", ".github/workflows/build-profile.yml"]
+    paths: ["scripts/**", "README.md", ".github/workflows/build-profile.yml"]
   schedule:
     - cron: "43 5 * * 1"  # Mondays: pick up new app releases
   workflow_dispatch:

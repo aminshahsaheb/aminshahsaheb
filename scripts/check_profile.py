@@ -51,8 +51,8 @@ for repo in set(re.findall(r"https://github\.com/aminshahsaheb/([A-Za-z0-9_-]+)"
                 errors.append(f"repository link fails: {repo} ({exc})")
             else:
                 time.sleep(10)
-# one source of truth: the status in build_profile.py must match the README text
-source = ast.parse((ROOT / "scripts/build_profile.py").read_text(encoding="utf-8"))
+# one source of truth: the status in design/projects.py must match the README text
+source = ast.parse((ROOT / "scripts/design/projects.py").read_text(encoding="utf-8"))
 projects = next(n.value for n in source.body if isinstance(n, ast.Assign) and getattr(n.targets[0], "id", "") == "PROJECTS")
 for row in projects.elts:
     slug, status = row.elts[0].value, row.elts[-1].value
