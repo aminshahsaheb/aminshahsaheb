@@ -10,10 +10,13 @@ from design.header import cta, hero
 from design.projects import PROJECTS, card
 from design.releases import release_chips, release_data
 from design.sections import banners, buttons, footer, method, system_map, threads
+from design.sky import refresh as refresh_sky
 from design.tokens import OUT, THEMES, tone
 
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
+    if "--releases" in sys.argv:  # weekly job: re-read releases and repository history
+        refresh_sky()
     releases = release_data("--releases" in sys.argv)
     for theme, palette in THEMES.items():
         tone.use(**palette)
