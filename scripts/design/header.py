@@ -1,52 +1,22 @@
 """Top of the page: hero and collaboration band."""
 
-import math
-
 from .export import save
 from .materials import backdrop, badge, beam, frame
 from .scenes import lantern
-from .shapes import A, C, G, P, R, glow, go, grad, spin, star
+from .shapes import A, C, G, P, R, glow, grad
+from .sky import sky
 from .tokens import tone
 from .typography import BOLD, SANS, SERIF, T
 
 
 # ---------------------------------------------------------------- page furniture
 def medallion(d, cx, cy, mobile=False):
-    out = C(cx, cy, 205, glow(d, "med", tone.FANUS, 0.2)) + C(cx, cy, 160, "none", tone.LINE, 1.5)
-
-    def at(q, k):
-        return f"{cx + q * math.cos(k * math.pi / 8):.1f} {cy + q * math.sin(k * math.pi / 8):.1f}"
-
-    for i in range(16):
-        col = (tone.APPS, tone.FANUS, tone.BIZ, tone.RES)[i // 4]
-        for q0, q1, shift, o in ((58, 122, 0, ".17;.62;.17;.17"), (122, 150, 0.5, ".09;.36;.09;.09")):
-            out += P(
-                f"M{at(q0, i + shift)}L{at(q1, i + 0.5 + shift)}L{at(q0, i + 1 + shift)}L{at(q0 * 0.72, i + 0.5 + shift)}Z",
-                col,
-                0.8,
-                col,
-                extra='opacity=".17" stroke-opacity=".9"',
-                inner=A("opacity", o, 6.4, "0;.12;.35;1", round(6.4 - i * 0.4 - shift * 0.8, 2)),
-            )
-    out += G(
-        P(star(cx, cy, 122), tone.FANUS, 1.5) + P(star(cx, cy, 122, 22.5), tone.FANUS, 0.8, extra='opacity=".45"'),
-        spin(cx, cy, 120),
+    out = C(cx, cy, 205, glow(d, "med", tone.FANUS, 0.18)) + sky(d, cx, cy)
+    out += C(cx, cy, 36, tone.BG, tone.FANUS, 1.2, 'fill-opacity=".8"') + lantern(d, tone.FANUS, cx, cy + 3, 0.42)
+    size = 19 if mobile else 17  # legend: at least 11 px once scaled
+    out += T(
+        d, SANS, cx, cy + 228, "star = repository · bigger = more commits · nearer = newer", size, tone.MUTED, "middle", maxw=560
     )
-    out += G(P(star(cx, cy, 84, 11.25), tone.BIZ, 1.5), spin(cx, cy, 80, True)) + G(
-        P(star(cx, cy, 52), tone.APPS, 1.5, tone.PANEL), spin(cx, cy, 60)
-    )
-    out += "".join(
-        C(
-            cx + 190 * math.cos(a),
-            cy + 190 * math.sin(a),
-            1.6,
-            tone.FANUS,
-            extra='opacity=".25"',
-            inner=A("opacity", ".25;.9;.25", 3 + j % 4, begin=j * 0.37),
-        )
-        for j, a in enumerate(n * math.tau / 24 + math.tau / 48 for n in range(24))
-    )
-    out += lantern(d, tone.FANUS, cx, cy + 6, 0.52)
     nodes = [
         (cx, cy - 160, tone.APPS, "Native apps", cx, cy - 184),
         (cx + 160, cy, tone.FANUS, "Human–AI", cx + 160, cy + 44),
@@ -54,8 +24,7 @@ def medallion(d, cx, cy, mobile=False):
         (cx - 160, cy, tone.RES, "Research", cx - 160, cy + 44),
     ]
     for i, (x, y, col, name, tx, ty) in enumerate(nodes):
-        line = f"M{x} {y}L{cx + (x - cx) * 0.42:.0f} {cy + (y - cy) * 0.42:.0f}"
-        out += P(line, col, 1.5) + go(line, 3.4, col, 4, i * 0.85) + badge(x, y, 22, col, ["apps", "fanus", "biz", "research"][i])
+        out += badge(x, y, 20, col, ["apps", "fanus", "biz", "research"][i])
         w = BOLD.width(name, 23) + 18
         out += R(
             tx - w / 2,

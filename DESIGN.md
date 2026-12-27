@@ -23,6 +23,11 @@ Both themes live in `scripts/design/tokens.py`. GitHub shows the dark or light c
 - One material for every surface (`glass`, `gbox`, `badge`). Add to it rather than inventing a new one.
 - No live blur filters: glass is made from gradients, so it stays light to render.
 
+## The sky (hero)
+An astrolabe projected stereographically for Isfahan (32.65° N). Each star is a repository: **size** is its commit
+count, **distance from the centre** is how long since its last commit, a twinkle means this week, and arcs show what
+is built from what. The weekly workflow re-reads the history into `assets/v3/sky.json`.
+
 ## Where things live (`scripts/design/`)
 | File | Holds |
 |---|---|
@@ -33,6 +38,7 @@ Both themes live in `scripts/design/tokens.py`. GitHub shows the dark or light c
 | `header.py`, `featured.py`, `sections.py` | page sections |
 | `foundations.py` | principles and technical scope, read from `README.md` |
 | `releases.py` | release chips, refreshed weekly |
+| `sky.py` | the hero astrolabe, charted from git history |
 | `export.py` | writes the SVG files |
 
 ## Add a project
