@@ -169,7 +169,7 @@ def pill(d, right, y, text, c):
     )
 
 
-def backdrop(d, w, h, rx=26):
+def backdrop(d, w, h, rx=26, drift=True):
     d["bk"] = f'<clipPath id="bk">{R(1, 1, w - 2, h - 2, "#000", rx=rx)}</clipPath>'
     dark, lights = tone.BG[1] == "0", ""
     for i, (c, fx, fy) in enumerate(
@@ -178,7 +178,7 @@ def backdrop(d, w, h, rx=26):
         x = w * fx
         lights += (
             f'<ellipse cx="{x:.0f}" cy="{h * fy:.0f}" rx="{w * 0.24:.0f}" ry="{min(h * 0.42, 260):.0f}" fill="{glow(d, f"d{i}", c, 0.34 if dark else 0.2)}">'
-            + A("cx", f"{x:.0f};{x + w * 0.07:.0f};{x - w * 0.05:.0f};{x:.0f}", 14 + i * 3)
+            + (A("cx", f"{x:.0f};{x + w * 0.07:.0f};{x - w * 0.05:.0f};{x:.0f}", 14 + i * 3) if drift else "")
             + "</ellipse>"
         )
     return (
