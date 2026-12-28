@@ -6,9 +6,11 @@ import subprocess
 import tempfile
 from datetime import date
 
+from .materials import gbox
 from .projects import PROJECTS
-from .shapes import A, C, G, P, glow, spin
+from .shapes import A, C, G, P, R, glow, spin
 from .tokens import OUT, tone
+from .typography import BOLD, SANS, T
 
 DATA = OUT / "sky.json"
 # Who is built from, or serves, whom (the same relations the map draws).
@@ -16,6 +18,24 @@ LINKS = [("Fanus-Living-Seal", s) for s in ("fanus-app", "fanus-presence", "fanu
     ("cleardesk", "homebrew-tap"),
     ("btc-signal-lab", "btc-decision-engine"),
 ]
+NAMES = {
+    "notchly": "Notchly",
+    "cleardesk": "ClearDesk",
+    "vetro": "Vetro",
+    "homebrew-tap": "Homebrew Tap",
+    "Fanus-Living-Seal": "Fānus Living Seal",
+    "fanus-app": "Fānus App",
+    "fanus-presence": "Fānus Presence",
+    "fanus-blueprint": "Fānus Blueprint",
+    "fanus-verify-prereg-eval": "Verify Evaluation",
+    "marketfa-platform": "MarketFa",
+    "FCF": "FCF",
+    "polity-lab": "Polity Lab",
+    "chemistry-to-life": "Chemistry to Life",
+    "tesla369": "Tesla 3-6-9",
+    "btc-signal-lab": "BTC Signal Lab",
+    "btc-decision-engine": "BTC Decision Engine",
+}
 SECTOR = {"APPS": -90, "FANUS": 0, "BIZ": 90, "RES": 180}  # screen degrees: top, right, bottom, left
 
 # Stereographic projection, as on a real plate. Isfahan: home of the great Safavid astrolabe makers.
@@ -28,7 +48,7 @@ CANCER = EQUATOR * math.tan((math.pi / 2 - TROPIC) / 2)
 
 def refresh():
     """Read commit counts and last-commit dates from every project (history only, no file contents)."""
-    repos = {}
+    repos, days = {}, []
     with tempfile.TemporaryDirectory() as tmp:
         for slug, *_ in PROJECTS:
             folder = f"{tmp}/{slug}"
@@ -38,10 +58,16 @@ def refresh():
             def git(*args):
                 return subprocess.run(["git", "-C", folder, *args], check=True, capture_output=True, text=True).stdout.strip()
 
+            days += [date.fromisoformat(x) for x in git("log", "--format=%cs").split()]
             repos[slug] = {"commits": int(git("rev-list", "--count", "HEAD")), "last": git("log", "-1", "--format=%cs")}
     old = json.loads(DATA.read_text(encoding="utf-8")) if DATA.exists() else {}
-    if old.get("repos") != repos:  # nothing moved, nothing to commit
-        DATA.write_text(json.dumps({"checked": date.today().isoformat(), "repos": repos}, indent=1) + "\n", encoding="utf-8")
+    first, weeks = min(days), {}
+    for day in days:
+        weeks[(day - first).days // 7] = weeks.get((day - first).days // 7, 0) + 1
+    weekly = [weeks.get(i, 0) for i in range((date.today() - first).days // 7 + 1)]
+    if old.get("repos") != repos or "weeks" not in old:  # nothing moved, nothing to commit
+        data = {"checked": date.today().isoformat(), "first": first.isoformat(), "weeks": weekly, "repos": repos}
+        DATA.write_text(json.dumps(data, separators=(",", ":")) + "\n", encoding="utf-8")
 
 
 def stars(cx, cy):
@@ -117,13 +143,51 @@ def plate(d, cx, cy):
     return out + P(signs, brass, 1.4, extra='stroke-opacity=".8"')
 
 
-def sky(d, cx, cy):
-    """The plate, the alidade (sighting rule) that turns, and one star per repository."""
-    found = stars(cx, cy)
+def history():
+    return json.loads(DATA.read_text(encoding="utf-8"))
+
+
+def ring(cx, cy):
+    """Outer ring: one bar per week of real commits, clockwise from the top, since the first commit."""
+    weeks = history()["weeks"]
+    peak, step = math.sqrt(max(weeks)), math.tau / len(weeks)
+    out = circle(cx, cy, 165, tone.FANUS, 0.7, 0.35) + circle(cx, cy, 189, tone.FANUS, 0.7, 0.35)
+    for i, count in enumerate(weeks):
+        a0, a1 = i * step - math.pi / 2 + 0.012, (i + 1) * step - math.pi / 2 - 0.012
+        outer = 166 + max(1.5, 23 * math.sqrt(count) / peak)
+        colour = tone.FANUS if i < len(weeks) - 1 else tone.BIZ
+        points = [(166, a0), (outer, a0), (outer, a1), (166, a1)]
+        out += P(
+            "M" + "L".join(f"{cx + r * math.cos(a):.1f} {cy + r * math.sin(a):.1f}" for r, a in points) + "Z",
+            "none",
+            0,
+            colour,
+            f'fill-opacity="{0.35 + 0.6 * math.sqrt(count) / peak:.2f}"',
+        )
+    return out
+
+
+def readout(d, slug, x, y, above, k, opacity):
+    """Glass tag beside the loupe: repository, commit count, last commit. Sized to stay readable."""
+    repo = history()["repos"][slug]
+    day = date.fromisoformat(repo["last"])
+    title, sub = NAMES[slug], f"{repo['commits']:,} commit{'s' if repo['commits'] != 1 else ''} · {day.day} {day:%b}"
+    big, small = 13.5 / k, 11.6 / k
+    w, h = max(BOLD.width(title, big), SANS.width(sub, small)) + 22, big + small + 18
+    top = y - h if above else y
+    tag = gbox(round(x - w / 2, 1), round(top, 1), round(w, 1), round(h, 1), tone.FANUS, 10)
+    tag += R(round(x - w / 2, 1), round(top, 1), round(w, 1), round(h, 1), tone.BG, rx=10, extra='fill-opacity=".55"')
+    tag += T(d, BOLD, round(x, 1), round(top + big + 5, 1), title, big, tone.INK, "middle")
+    tag += T(d, SANS, round(x, 1), round(top + big + small + 10, 1), sub, small, tone.MUTED, "middle")
+    return G(tag, opacity, f'opacity="{1 if opacity == "" else 0}"')
+
+
+def instrument(d, cx, cy, found, live=True):
+    """Plate, turning alidade, relations and one star per repository."""
     out = plate(d, cx, cy)
     rule = P(f"M{cx - 154} {cy - 2.5}H{cx + 154}l8 2.5l-8 2.5H{cx - 154}l-8-2.5Z", tone.FANUS, 1, extra='stroke-opacity=".55"')
     rule += "".join(circle(cx + s * 126, cy, 6, tone.FANUS, 1.4, 0.8) for s in (-1, 1))
-    out += G(rule, spin(cx, cy, 90))
+    out += G(rule, spin(cx, cy, 90)) if live else G(rule)
     for a, b in LINKS:
         if a in found and b in found:
             (x1, y1, _, colour, _), (x2, y2, *_) = found[a], found[b]
@@ -145,7 +209,7 @@ def sky(d, cx, cy):
             tone.FANUS,
             'fill-opacity=".45"',
         )
-        if days <= 7:  # touched this week: it twinkles
+        if days <= 7 and live:  # touched this week: it twinkles
             out += C(
                 x,
                 y,
@@ -157,3 +221,75 @@ def sky(d, cx, cy):
             x - size * 0.3, y - size * 0.3, round(size * 0.3, 1), "#fff"
         )
     return out
+
+
+def loupe(d, cx, cy, found, k):
+    """A liquid-glass loupe that reads the sky star by star, magnifying each and naming it."""
+    zoom, radius = 1.8, 40
+    order = sorted(found, key=lambda slug: math.atan2(found[slug][1] - cy, found[slug][0] - cx))
+    start = order.index("Fanus-Living-Seal")  # the first frame reads the biggest star
+    order = order[start:] + order[:start]
+    n, dur = len(order), round(len(order) * 2.4, 1)
+    path, times = [], []
+    for i, slug in enumerate(order):  # glide in, then rest on the star
+        path += [found[slug][:2], found[slug][:2]]
+        times += [i / n, (i + 0.68) / n]
+    path.append(path[0])
+    times.append(1)
+    times = ";".join(f"{t:.4f}" for t in times)
+    xs, ys = ";".join(f"{x:.1f}" for x, _ in path), ";".join(f"{y:.1f}" for _, y in path)
+    shift = [((1 - zoom) * x, (1 - zoom) * y) for x, y in path]  # keeps the point under the lens fixed while scaling
+    x0, y0 = path[0]
+
+    def ride():
+        return A("cx", xs, dur, times) + A("cy", ys, dur, times)
+
+    def glide(points):
+        values = ";".join(f"{x:.1f} {y:.1f}" for x, y in points)
+        return (
+            f'<animateTransform attributeName="transform" type="translate" values="{values}" keyTimes="{times}" '
+            f'dur="{dur}s" repeatCount="indefinite"/>'
+        )
+
+    d["lensclip"] = f'<clipPath id="lensclip"><circle cx="{x0:.1f}" cy="{y0:.1f}" r="{radius}">{ride()}</circle></clipPath>'
+    magnified = G(instrument(d, cx, cy, found, live=False), extra=f'transform="scale({zoom})"')
+    inside = R(cx - 200, cy - 200, 400, 400, tone.BG, rx=0)
+    inside += G(magnified, glide(shift), f'transform="translate({shift[0][0]:.1f} {shift[0][1]:.1f})"')
+    out = ""
+    glass = C(x0, y0 + 5, radius + 2, "#000", extra='opacity=".32"')
+    inner = G(inside, extra='clip-path="url(#lensclip)"')
+    d["lensrim"] = (
+        '<linearGradient id="lensrim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/>'
+        f'<stop offset=".45" stop-color="{tone.FANUS}" stop-opacity=".5"/>'
+        '<stop offset="1" stop-color="#fff" stop-opacity=".9"/></linearGradient>'
+    )
+    rims = ""
+    for r, colour, width, extra in (
+        (radius, "url(#lensrim)", 4, ""),
+        (radius + 3, "#59D8FF", 1, 'stroke-opacity=".45"'),
+        (radius - 3, "#FF77C2", 1, 'stroke-opacity=".35"'),
+    ):
+        rims += C(x0, y0, r, "none", colour, width, extra)
+    shine = (
+        f"M{x0 - radius * 0.7:.1f} {y0 - radius * 0.25:.1f}A{radius * 0.75} {radius * 0.75} 0 0 1 "
+        f"{x0 - radius * 0.1:.1f} {y0 - radius * 0.73:.1f}"
+    )
+    drift = glide([(x - x0, y - y0) for x, y in path])
+    out += G(glass, drift) + inner + G(rims + P(shine, "#fff", 3.5, extra='stroke-opacity=".7"'), drift)
+    for i, slug in enumerate(order):  # each tag shows only while the lens rests on its star
+        x, y = found[slug][:2]
+        above = y > cy
+        a, b = i / n, (i + 0.68) / n
+        if i == 0:
+            show = A("opacity", "1;1;0;0;1", dur, f"0;{b:.4f};{b + 0.004:.4f};0.9960;1")
+        else:
+            show = A("opacity", "0;0;1;1;0;0", dur, f"0;{a - 0.004:.4f};{a:.4f};{b:.4f};{b + 0.004:.4f};1")
+        tag = readout(d, slug, x + (cx - x) * 0.95, y - radius - 6 if above else y + radius + 6, above, k, show)
+        out += tag.replace('opacity="0"', 'opacity="1"', 1) if i == 0 else tag
+    return out
+
+
+def sky(d, cx, cy):
+    """The instrument without the loupe; returns the stars so the caller can lay the loupe on top."""
+    found = stars(cx, cy)
+    return ring(cx, cy) + instrument(d, cx, cy, found), found
