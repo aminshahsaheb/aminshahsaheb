@@ -29,6 +29,11 @@ count, **distance from the centre** is how long since its last commit, a twinkle
 is built from what. The **outer ring** holds one bar per week of commits since the first one. A glass **loupe** travels
 the sky star by star, magnifying each and naming it. The weekly workflow re-reads the history into `assets/v3/sky.json`.
 
+## One sky through the page
+A repository keeps the same star (size = commits, colour = branch) in the astrolabe, on its card, in its branch
+banner and in the footer. Card pulses plot weekly commits on one shared time axis, so their shapes compare honestly
+(height is scaled per repository; the number beside the star gives the magnitude).
+
 ## Where things live (`scripts/design/`)
 | File | Holds |
 |---|---|
@@ -39,6 +44,7 @@ the sky star by star, magnifying each and naming it. The weekly workflow re-read
 | `header.py`, `featured.py`, `sections.py` | page sections |
 | `foundations.py` | principles and technical scope, read from `README.md` |
 | `releases.py` | release chips, refreshed weekly |
+| `activity.py` | repository history and the shared star: card pulses, constellations, the closing sky |
 | `sky.py` | the hero astrolabe, charted from git history |
 | `export.py` | writes the SVG files |
 

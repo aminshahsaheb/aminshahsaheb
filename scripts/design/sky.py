@@ -6,13 +6,13 @@ import subprocess
 import tempfile
 from datetime import date
 
+from .activity import DATA, history, magnitude
 from .materials import gbox
 from .projects import PROJECTS
 from .shapes import A, C, G, P, R, glow, spin
-from .tokens import OUT, tone
+from .tokens import tone
 from .typography import BOLD, SANS, T
 
-DATA = OUT / "sky.json"
 # Who is built from, or serves, whom (the same relations the map draws).
 LINKS = [("Fanus-Living-Seal", s) for s in ("fanus-app", "fanus-presence", "fanus-blueprint", "fanus-verify-prereg-eval")] + [
     ("cleardesk", "homebrew-tap"),
@@ -48,7 +48,7 @@ CANCER = EQUATOR * math.tan((math.pi / 2 - TROPIC) / 2)
 
 def refresh():
     """Read commit counts and last-commit dates from every project (history only, no file contents)."""
-    repos, days = {}, []
+    repos, days, history_of = {}, [], {}
     with tempfile.TemporaryDirectory() as tmp:
         for slug, *_ in PROJECTS:
             folder = f"{tmp}/{slug}"
@@ -58,13 +58,20 @@ def refresh():
             def git(*args):
                 return subprocess.run(["git", "-C", folder, *args], check=True, capture_output=True, text=True).stdout.strip()
 
-            days += [date.fromisoformat(x) for x in git("log", "--format=%cs").split()]
+            mine = [date.fromisoformat(x) for x in git("log", "--format=%cs").split()]
+            days += mine
+            history_of[slug] = mine
             repos[slug] = {"commits": int(git("rev-list", "--count", "HEAD")), "last": git("log", "-1", "--format=%cs")}
     old = json.loads(DATA.read_text(encoding="utf-8")) if DATA.exists() else {}
     first, weeks = min(days), {}
     for day in days:
         weeks[(day - first).days // 7] = weeks.get((day - first).days // 7, 0) + 1
     weekly = [weeks.get(i, 0) for i in range((date.today() - first).days // 7 + 1)]
+    for slug, mine in history_of.items():
+        counts = [0] * len(weekly)
+        for day in mine:
+            counts[min((day - first).days // 7, len(counts) - 1)] += 1
+        repos[slug]["weeks"] = counts
     if old.get("repos") != repos or "weeks" not in old:  # nothing moved, nothing to commit
         data = {"checked": date.today().isoformat(), "first": first.isoformat(), "weeks": weekly, "repos": repos}
         DATA.write_text(json.dumps(data, separators=(",", ":")) + "\n", encoding="utf-8")
@@ -74,8 +81,6 @@ def stars(cx, cy):
     """slug -> (x, y, size, colour, days since last commit). Nearer the pole means touched more recently."""
     data = json.loads(DATA.read_text(encoding="utf-8"))
     checked = date.fromisoformat(data["checked"])
-    logs = [math.log(r["commits"]) for r in data["repos"].values()]
-    low, span = min(logs), (max(logs) - min(logs)) or 1
     out = {}
     for branch, centre in SECTOR.items():
         members = [p[0] for p in PROJECTS if p[2] == branch and p[0] in data["repos"]]
@@ -84,7 +89,7 @@ def stars(cx, cy):
             days = max(0, (checked - date.fromisoformat(repo["last"])).days)
             radius = 62 + 56 * min(1, math.log1p(days) / math.log1p(60)) + (-9 if i % 2 else 9)
             angle = math.radians(centre - 38 + 76 * (i + 0.5) / len(members))
-            size = 4.4 + 7.2 * (math.log(repo["commits"]) - low) / span
+            size = magnitude(repo["commits"])
             out[slug] = (cx + radius * math.cos(angle), cy + radius * math.sin(angle), size, getattr(tone, branch), days)
     return out
 
@@ -141,10 +146,6 @@ def plate(d, cx, cy):
         signs += f"M{x:.1f} {y:.1f}l{-8 * math.cos(a):.1f} {-8 * math.sin(a):.1f}"
     out += circle(cx, cy - offset, radius, brass, 3, 0.75) + circle(cx, cy - offset, radius - 8, brass, 0.8, 0.5)
     return out + P(signs, brass, 1.4, extra='stroke-opacity=".8"')
-
-
-def history():
-    return json.loads(DATA.read_text(encoding="utf-8"))
 
 
 def ring(cx, cy):

@@ -1,5 +1,6 @@
 """Branch banners, map, method, buttons, threads and footer."""
 
+from .activity import constellation, gem, history, magnitude, recent
 from .export import save
 from .materials import KIND, backdrop, badge, beam, corners, frame, gbox, glass, inlay, pill
 from .shapes import C, G, P, R, glow, go, spin, star
@@ -16,6 +17,33 @@ BRANCHES = [
 ]
 
 
+MEMBERS = {
+    "apps": ("notchly", "cleardesk", "vetro", "homebrew-tap"),
+    "fanus": ("Fanus-Living-Seal", "fanus-app", "fanus-presence", "fanus-blueprint", "fanus-verify-prereg-eval"),
+    "biz": ("marketfa-platform",),
+    "research": ("FCF", "polity-lab", "chemistry-to-life", "tesla369"),
+    "markets": ("btc-signal-lab", "btc-decision-engine"),
+}
+
+
+def night(d, w, h):
+    """The whole sky, scattered round the closing words: the page ends where it began."""
+    slugs = [s for members in MEMBERS.values() for s in members]
+    colours = {s: getattr(tone, key) for name, key, *_ in BRANCHES if name in MEMBERS for s in MEMBERS[name]}
+    out = ""
+    for n, slug in enumerate(slugs):
+        row, column = n % 8 // 4, n % 4
+        if w > 600:
+            x = (54 + column * 62 + row * 30) if n < 8 else (w - 54 - column * 62 - row * 30)
+            y = 46 + row * 52 + (n * 37 % 23) - 8
+        else:
+            x = 40 + (n % 8) * 74 + (n * 29 % 17)
+            y = 24 + (n * 13 % 11) if n < 8 else h - 32 + (n * 13 % 11)
+        repo = history()["repos"][slug]
+        out += gem(d, x, y, magnitude(repo["commits"]) * 0.8, colours[slug], recent(slug), n % 5 * 0.55)
+    return out
+
+
 def banners(theme):
     for slug, key, title, line, count in BRANCHES:
         c = getattr(tone, key)
@@ -23,6 +51,9 @@ def banners(theme):
             d = {}
             body = glass(d, 1, 1, w - 2, h - 2, c, 20)
             body += R(1, 24, 7, h - 48, c, rx=3) + beam(1, 1, w - 2, h - 2, 20, c, 11)
+            if slug in MEMBERS:
+                box = (800, 26, 190, 80) if not suffix else (330, 116, 230, 28)
+                body += constellation(d, MEMBERS[slug], *box, c)
             if not suffix:
                 body += G(P(star(78, 66, 48), c, 1, extra='stroke-opacity=".4"'), spin(78, 66, 60)) + badge(
                     78, 66, 38, c, "markets" if slug == "markets" else KIND.get(key, "research")
@@ -161,19 +192,28 @@ def buttons(theme):
 
 
 def footer(theme):
-    for name, w, h in (("footer", 1200, 150), ("footer-m", 600, 200)):
+    for name, w, h in (("footer", 1200, 150), ("footer-m", 600, 250)):
         d, cx = {}, w / 2
         body = glass(d, 1, 1, w - 2, h - 2, tone.FANUS, 24)
-        body += R(cx - min(300, cx - 14), 16, min(600, w - 28), h - 32, tone.BG, extra='opacity=".86"', rx=20)
+        body += R(
+            cx - min(300, cx - 14),
+            16 if w > 600 else 56,
+            min(600, w - 28),
+            h - 32 if w > 600 else h - 112,
+            tone.BG,
+            extra='opacity=".86"',
+            rx=20,
+        )
+        body += night(d, w, h)
         if w > 600:
             body += T(d, SERIF, cx, 72, "Best Never Rest", 44, tone.INK, "middle") + T(
                 d, BOLD, cx, 114, "Strategy → Architecture → Product → Evidence", 21, tone.FANUS, "middle"
             )
         else:
-            body += T(d, SERIF, cx, 86, "Best Never Rest", 52, tone.INK, "middle") + T(
-                d, BOLD, cx, 134, "Strategy → Architecture", 29, tone.FANUS, "middle"
+            body += T(d, SERIF, cx, 108, "Best Never Rest", 52, tone.INK, "middle") + T(
+                d, BOLD, cx, 152, "Strategy → Architecture", 29, tone.FANUS, "middle"
             )
-            body += T(d, BOLD, cx, 170, "→ Product → Evidence", 29, tone.FANUS, "middle")
+            body += T(d, BOLD, cx, 186, "→ Product → Evidence", 29, tone.FANUS, "middle")
         body += corners(d, 1, 1, w - 2, h - 2, tone.FANUS, 40) + inlay(1, 1, w - 2, h - 2, tone.FANUS, 24)
         save(theme, name, w, h, "Best Never Rest. Strategy, architecture, product, evidence.", body, d)
 
