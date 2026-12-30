@@ -1,5 +1,6 @@
 """The project list (single source of truth) and the project cards."""
 
+from .activity import pulse
 from .export import save
 from .materials import badge, beam, frame, kind_of, pill, stage_back
 from .scenes import (
@@ -200,7 +201,7 @@ def card(theme, slug, title, branch, scene, l1, l2, stack, status):
         else 0.88
     )
     body = (
-        frame(d, 8, 8, 584, 388, c, lx=side)
+        frame(d, 8, 8, 584, 418, c, lx=side)
         + stage_back(d, c, 14, 14, 572, 206)
         + f'<g transform="translate(0 24)">{scene(d, c)}</g>'
     )
@@ -221,7 +222,8 @@ def card(theme, slug, title, branch, scene, l1, l2, stack, status):
     )
     body += T(d, BOLD, 34, 371, stack, 19, c, maxw=340) + pill(d, 566, 350, status, c)
     body += badge(548, 254, 23, c, kind_of(slug, branch))
-    save(theme, f"card-{slug}", 600, 404, f"{title}. {l1} {l2} {status}.", body, d)
+    body += R(36, 388, 528, 1, tone.LINE, rx=0) + pulse(d, slug, 34, 414, 532, c)
+    save(theme, f"card-{slug}", 600, 434, f"{title}. {l1} {l2} {status}.", body, d)
     if slug not in WIDE:
         return
     d = {}
@@ -233,7 +235,8 @@ def card(theme, slug, title, branch, scene, l1, l2, stack, status):
     )
     body += badge(66, 74, 25, c, kind_of(slug, branch)) + T(d, SERIF, 104, 92, title, 50, tone.INK) + R(46, 114, 120, 3, c, rx=1)
     body += T(d, SANS, 46, 164, l1, 27, tone.MUTED, maxw=490) + T(d, SANS, 46, 200, l2, 27, tone.MUTED, maxw=490)
-    body += T(d, BOLD, 46, 256, stack, 21, c) + pill(d, 46 + BOLD.width(status, 19) + 30, 284, status, c)
+    body += T(d, BOLD, 46, 248, stack, 21, c) + pill(d, 46 + BOLD.width(status, 19) + 30, 272, status, c)
+    body += pulse(d, slug, 46, 336, 456, c)
     if slug == "Fanus-Living-Seal":
         body += T(d, FARSI, 104 + SERIF.width(title, 50) + 18, 92, "فانوس", 34, c)
     save(theme, f"wide-{slug}", 1200, 360, f"{title}. {l1} {l2} {status}.", body, d)
