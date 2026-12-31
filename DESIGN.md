@@ -41,7 +41,7 @@ banner and in the footer. Card pulses plot weekly commits on one shared time axi
 | `materials.py` | glass, beads, gem badges, emblems, frames |
 | `scenes.py` | one animated scene per project |
 | `projects.py` | the project list: names, text, status |
-| `header.py`, `featured.py`, `sections.py` | page sections |
+| `header.py`, `featured.py` (arches and doors), `sections.py` | page sections |
 | `foundations.py` | principles and technical scope, read from `README.md` |
 | `releases.py` | release chips, refreshed weekly |
 | `activity.py` | repository history and the shared star: card pulses, constellations, the closing sky |

@@ -4,7 +4,7 @@ Run: pip install fonttools uharfbuzz && python scripts/build_profile.py"""
 
 import sys
 
-from design.featured import featured
+from design.featured import doors, featured
 from design.foundations import principles, scope
 from design.header import cta, hero
 from design.projects import PROJECTS, card
@@ -28,6 +28,7 @@ if __name__ == "__main__":
         footer(theme)
         cta(theme)
         featured(theme)
+        doors(theme)
         principles(theme)
         scope(theme)
         release_chips(theme, releases)

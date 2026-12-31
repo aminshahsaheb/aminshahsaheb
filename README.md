@@ -52,11 +52,22 @@ I work across software, business operations and research. I build native macOS p
 
 ## Start here
 
+<p align="center">
+<a href="https://github.com/aminshahsaheb/notchly#gh-dark-mode-only"><picture><source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="assets/v3/dark/door-use-m-still.svg"><source media="(prefers-reduced-motion: reduce)" srcset="assets/v3/dark/door-use-still.svg"><source media="(max-width: 600px)" srcset="assets/v3/dark/door-use-m.svg"><img src="assets/v3/dark/door-use.svg" width="272" alt="Use something on your Mac: Notchly, ClearDesk, Vetro"></picture></a><a href="https://github.com/aminshahsaheb/notchly#gh-light-mode-only"><picture><source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="assets/v3/light/door-use-m-still.svg"><source media="(prefers-reduced-motion: reduce)" srcset="assets/v3/light/door-use-still.svg"><source media="(max-width: 600px)" srcset="assets/v3/light/door-use-m.svg"><img src="assets/v3/light/door-use.svg" width="272" alt="Use something on your Mac: Notchly, ClearDesk, Vetro"></picture></a>
+<a href="https://github.com/aminshahsaheb/Fanus-Living-Seal#gh-dark-mode-only"><picture><source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="assets/v3/dark/door-read-m-still.svg"><source media="(prefers-reduced-motion: reduce)" srcset="assets/v3/dark/door-read-still.svg"><source media="(max-width: 600px)" srcset="assets/v3/dark/door-read-m.svg"><img src="assets/v3/dark/door-read.svg" width="272" alt="Read the engineering behind a system: Fānus Living Seal, Vetro"></picture></a><a href="https://github.com/aminshahsaheb/Fanus-Living-Seal#gh-light-mode-only"><picture><source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="assets/v3/light/door-read-m-still.svg"><source media="(prefers-reduced-motion: reduce)" srcset="assets/v3/light/door-read-still.svg"><source media="(max-width: 600px)" srcset="assets/v3/light/door-read-m.svg"><img src="assets/v3/light/door-read.svg" width="272" alt="Read the engineering behind a system: Fānus Living Seal, Vetro"></picture></a>
+<a href="https://github.com/aminshahsaheb/fanus-verify-prereg-eval#gh-dark-mode-only"><picture><source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="assets/v3/dark/door-judge-m-still.svg"><source media="(prefers-reduced-motion: reduce)" srcset="assets/v3/dark/door-judge-still.svg"><source media="(max-width: 600px)" srcset="assets/v3/dark/door-judge-m.svg"><img src="assets/v3/dark/door-judge.svg" width="272" alt="Judge how claims are tested: Verify Evaluation, BTC Signal Lab"></picture></a><a href="https://github.com/aminshahsaheb/fanus-verify-prereg-eval#gh-light-mode-only"><picture><source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="assets/v3/light/door-judge-m-still.svg"><source media="(prefers-reduced-motion: reduce)" srcset="assets/v3/light/door-judge-still.svg"><source media="(max-width: 600px)" srcset="assets/v3/light/door-judge-m.svg"><img src="assets/v3/light/door-judge.svg" width="272" alt="Judge how claims are tested: Verify Evaluation, BTC Signal Lab"></picture></a>
+</p>
+
+<details>
+<summary><strong>The same paths as a table, with every link</strong></summary>
+
 | If you want to | Open |
 |---|---|
 | **Use something** on your Mac | [Notchly](https://github.com/aminshahsaheb/notchly) · [ClearDesk](https://github.com/aminshahsaheb/cleardesk) · [Vetro](https://github.com/aminshahsaheb/vetro) |
 | **Read the engineering** behind a system | [Fānus Living Seal](https://github.com/aminshahsaheb/Fanus-Living-Seal) · [Vetro](https://github.com/aminshahsaheb/vetro) |
 | **Judge how claims are tested** | [Verify Evaluation](https://github.com/aminshahsaheb/fanus-verify-prereg-eval), a negative result kept public · [BTC Signal Lab](https://github.com/aminshahsaheb/btc-signal-lab), written rules before results |
+
+</details>
 
 ## The working field
 
@@ -261,4 +272,4 @@ Personal receiving addresses for Bitcoin, BNB and USDT are listed with their exa
 
 <p align="center"><a href="https://github.com/aminshahsaheb/aminshahsaheb/actions/workflows/check-profile.yml"><img src="https://github.com/aminshahsaheb/aminshahsaheb/actions/workflows/check-profile.yml/badge.svg" alt="Profile self-check: links, images and wallet addresses"></a></p>
 
-<p align="center"><sub>Portfolio reviewed 26 December 2026 · <a href="https://github.com/aminshahsaheb/aminshahsaheb/blob/main/scripts/build_profile.py">Artwork source</a> · <a href="https://github.com/aminshahsaheb/aminshahsaheb/actions/workflows/build-profile.yml">Artwork build</a> · <a href="https://github.com/aminshahsaheb/aminshahsaheb/blob/main/scripts/check_profile.py">What the self-check verifies</a></sub></p>
+<p align="center"><sub>Portfolio reviewed 30 December 2026 · <a href="https://github.com/aminshahsaheb/aminshahsaheb/blob/main/scripts/build_profile.py">Artwork source</a> · <a href="https://github.com/aminshahsaheb/aminshahsaheb/actions/workflows/build-profile.yml">Artwork build</a> · <a href="https://github.com/aminshahsaheb/aminshahsaheb/blob/main/scripts/check_profile.py">What the self-check verifies</a></sub></p>

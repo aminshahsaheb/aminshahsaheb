@@ -2,10 +2,11 @@
 
 import math
 
+from .activity import pulse
 from .export import save
-from .materials import badge, gbox
+from .materials import badge, frame, gbox
 from .scenes import lantern, s_cleardesk, s_notchly
-from .shapes import A, C, G, P, R, glow, grad, tiles
+from .shapes import A, C, G, P, R, glow, grad, star, tiles
 from .tokens import tone
 from .typography import BOLD, SANS, SERIF, T
 
@@ -94,12 +95,80 @@ def featured(theme):
             inner=A("stroke-dashoffset", "100;0", 7),
         )
         body += badge(200, 38, 32, c, kind)
-        body += T(d, SERIF, 200, 376, title, 37, tone.INK, "middle", maxw=350)
-        body += R(176, 392, 48, 3, c, rx=1.5)
-        body += T(d, SANS, 200, 428, lines[0], 21, tone.MUTED, "middle", maxw=350) + T(
-            d, SANS, 200, 456, lines[1], 21, tone.MUTED, "middle", maxw=350
+        body += T(d, SERIF, 200, 362, title, 36, tone.INK, "middle", maxw=350)
+        body += R(176, 376, 48, 3, c, rx=1.5)
+        body += T(d, SANS, 200, 409, lines[0], 21, tone.MUTED, "middle", maxw=350) + T(
+            d, SANS, 200, 435, lines[1], 21, tone.MUTED, "middle", maxw=350
         )
         w = BOLD.width(tag, 17) + 30
-        body += gbox(200 - w / 2, 478, w, 30, c, 15) + T(d, BOLD, 200, 499, tag, 17, tone.INK, "middle")
+        body += gbox(200 - w / 2, 449, w, 30, c, 15) + T(d, BOLD, 200, 470, tag, 17, tone.INK, "middle")
         slug = {"Notchly": "notchly", "ClearDesk": "cleardesk"}.get(title, "seal")
+        repo = {"notchly": "notchly", "cleardesk": "cleardesk", "seal": "Fanus-Living-Seal"}[slug]
+        body += pulse(d, repo, 50, 510, 298, c, short=True)
         save(theme, f"arch-{slug}", 400, 540, f"{title}. {' '.join(lines)}", body, d)
+
+
+PATHS = [
+    ("use", "APPS", "apps", "Use something", ("Notchly · ClearDesk · Vetro", "on your Mac")),
+    ("read", "FANUS", "fanus", "Read the engineering", ("Fānus Living Seal · Vetro", "behind a system")),
+    ("judge", "RES", "research", "Judge the claims", ("Verify Evaluation · BTC Signal Lab", "how claims are tested")),
+]
+DOORWAY = "M72 326V152C72 92 132 70 200 44C268 70 328 92 328 152V326Z"
+
+
+def leaf(d, side, c):
+    """One half of a wooden-lattice door: girih panel, three khatam studs and a ring knocker."""
+    edge = 72 if side < 0 else 328
+    shape = "M72 326V152C72 92 132 70 200 44V326Z" if side < 0 else "M200 44C268 70 328 92 328 152V326H200Z"
+    mid = (edge + 200) / 2
+    art = P(shape, c, 2, tone.PANEL) + P(shape, "none", 0, tiles(d, "leaf", c, 32, 0.5))
+    art += R(mid - 44, 150, 88, 156, "none", c, 6, 1.4, 'stroke-opacity=".7"')
+    art += "".join(P(star(mid, y, 13), c, 1.4, tone.BG) for y in (176, 228, 280))
+    return art + C(200 + side * 17, 232, 9, "none", tone.INK, 2.4) + C(200 + side * 17, 222, 3, tone.INK)
+
+
+def swing(art, side):
+    """Hinged at the jamb: the leaf turns inwards a little and back, never quite shut."""
+    hinge = 72 if side < 0 else 328
+    move = (
+        '<animateTransform attributeName="transform" type="scale" values=".74 1;.5 1;.5 1;.74 1" '
+        'keyTimes="0;.35;.65;1" dur="7s" repeatCount="indefinite"/>'
+    )
+    return f'<g transform="translate({hinge} 0)"><g transform="scale(.74 1)">{move}<g transform="translate({-hinge} 0)">{art}</g></g></g>'
+
+
+def doorway(d, c, kind):
+    """The arched door itself: warm light, two leaves swinging inwards and the keystone jewel."""
+    d["way"] = f'<clipPath id="way"><path d="{DOORWAY}"/></clipPath>'
+    hue = glow(d, "hue", c, 0.55 if tone.BG[1] == "0" else 0.18)
+    light = R(72, 40, 256, 290, glow(d, "lamp", "#FFFBEA", 1), rx=0) + R(72, 40, 256, 290, hue, rx=0)
+    rays = "".join(
+        P(f"M200 232L{200 + 190 * math.cos(a):.0f} {232 + 190 * math.sin(a):.0f}", "#FFF4D6", 1.2, extra='stroke-opacity=".35"')
+        for a in (math.radians(k * 22.5) for k in range(16))
+    )
+    flicker = A("fill-opacity", ".10;.30;.30;.10", 7, "0;.35;.65;1")
+    out = P("M150 326H250L326 356H74Z", "none", 0, "#FFC65C", 'fill-opacity=".16"', flicker)
+    inside = R(72, 40, 256, 290, "#D99A35", rx=0) + light + rays + swing(leaf(d, -1, c), -1) + swing(leaf(d, 1, c), 1)
+    out += G(inside, extra='clip-path="url(#way)"')
+    return out + P(DOORWAY, c, 3) + P("M60 328H340", c, 3) + badge(200, 44, 27, c, kind)
+
+
+def doors(theme):
+    for slug, key, kind, title, lines in PATHS:
+        c, d = getattr(tone, key), {}
+        way = doorway(d, c, kind)
+        label = f"{title}. {' '.join(lines)}"
+        body = frame(d, 8, 8, 384, 462, c, 22, 24) + way
+        body += T(d, SERIF, 200, 392, title, 31, tone.INK, "middle", maxw=360)
+        body += T(d, SANS, 200, 426, lines[0], 22, c, "middle", maxw=360) + T(
+            d, SANS, 200, 452, lines[1], 22, tone.MUTED, "middle", maxw=360
+        )
+        save(theme, f"door-{slug}", 400, 478, label, body, d)
+        # phones: the same door lying beside its words, so three of them stay short
+        names = lines[0].split(" · ") if SANS.width(lines[0], 25) > 320 else [lines[0]]
+        body = frame(d, 4, 4, 512, 192, c, 20, 18) + f'<g transform="translate(-14 -3) scale(.54)">{way}</g>'
+        body += T(d, SERIF, 180, 62, title, 31, tone.INK, maxw=326)
+        for n, line in enumerate(names):
+            body += T(d, SANS, 180, 104 + n * 30, line, 25, c, maxw=326)
+        body += T(d, SANS, 180, 106 + len(names) * 31, lines[1], 24, tone.MUTED, maxw=326)
+        save(theme, f"door-{slug}-m", 520, 200, label, body, d)
