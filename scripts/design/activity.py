@@ -39,16 +39,18 @@ def recent(slug):
     return (date.fromisoformat(data["checked"]) - date.fromisoformat(data["repos"][slug]["last"])).days <= 7
 
 
-def pulse(d, slug, x, y, width, colour):
+def pulse(d, slug, x, y, width, colour, short=False):
     """A card's heartbeat: its star, commit count, and weekly commits on the time axis every card shares."""
     repo = history()["repos"][slug]
     day = date.fromisoformat(repo["last"])
     word = "commit" if repo["commits"] == 1 else "commits"
     out = gem(d, x + 10, y - 6, magnitude(repo["commits"]) * 0.8, colour, recent(slug))
-    out += T(d, SANS, x + 30, y, f"{repo['commits']:,} {word} · updated {day.day} {day:%b}", 19, tone.MUTED, maxw=278)
+    text = f"{repo['commits']:,} {word}" + ("" if short else f" · updated {day.day} {day:%b}")
+    room = 160 if short else 318
+    out += T(d, SANS, x + 30, y, text, 19, tone.MUTED, maxw=room - 34)
     weeks = repo["weeks"]
-    left, base, top = x + 318, y + 3, 26
-    step = (width - 318) / max(1, len(weeks) - 1)
+    left, base, top = x + room, y + 3, 26
+    step = (width - room) / max(1, len(weeks) - 1)
     peak = math.sqrt(max(weeks)) or 1
     points = [(left + i * step, base - top * math.sqrt(n) / peak) for i, n in enumerate(weeks)]
     line = "M" + "L".join(f"{px:.1f} {py:.1f}" for px, py in points)
