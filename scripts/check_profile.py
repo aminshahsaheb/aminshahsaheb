@@ -63,5 +63,19 @@ for row in projects.elts:
     for said in re.findall(rf'(?:card|wide)-{re.escape(slug)}\.svg" width="[^"]*" alt="[^"]*Status: ([^."]+)\.', text):
         if said != status:
             errors.append(f"{slug}: image description says '{said}', card says '{status}'")
-print("\n".join(errors) or f"ok: {len(found)} addresses, images, repository links and project statuses verified")
+# each animated image needs a motion-free copy, each phone layout needs to be wired in
+for block in re.findall(r"<picture>.*?</picture>", text):
+    image = re.search(r'<img src="(assets/[^"]+)\.svg"', block)
+    if not image:
+        continue
+    wide = (ROOT / f"{image.group(1)}.svg").read_text(encoding="utf-8")
+    sources = re.findall(r'<source media="([^"]+)" srcset="([^"]+)">', block)
+    if "<animate" in wide and not any("reduced-motion" in m and "max-width" not in m for m, _ in sources):
+        errors.append(f"no reduced-motion source: {image.group(1)}")
+    for media, ref in sources:
+        if "reduced-motion" in media and "<animate" in (ROOT / ref).read_text(encoding="utf-8"):
+            errors.append(f"reduced-motion source still moves: {ref}")
+    if (ROOT / f"{image.group(1)}-m.svg").is_file() and not any("max-width" in m for m, _ in sources):
+        errors.append(f"phone layout not wired: {image.group(1)}")
+print("\n".join(errors) or f"ok: {len(found)} addresses, images, repository links, project statuses and image sources verified")
 sys.exit(1 if errors else 0)

@@ -34,6 +34,10 @@ A repository keeps the same star (size = commits, colour = branch) in the astrol
 banner and in the footer. Card pulses plot weekly commits on one shared time axis, so their shapes compare honestly
 (height is scaled per repository; the number beside the star gives the magnitude).
 
+## The tree (the working field)
+A tree of life as woven into Persian carpets: the five method steps are its roots, the four branches its boughs,
+and every repository a fruit carrying its own star. Phones get the same content as a column layout.
+
 ## Where things live (`scripts/design/`)
 | File | Holds |
 |---|---|

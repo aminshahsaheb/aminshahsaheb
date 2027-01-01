@@ -3,11 +3,12 @@
 import random
 from datetime import date
 
+from .activity import gem
 from .export import save
 from .materials import backdrop, badge, beam, frame
 from .scenes import lantern
 from .shapes import A, C, G, P, R, glow, grad, star
-from .sky import history, loupe, sky
+from .sky import NAMES, history, loupe, sky
 from .tokens import tone
 from .typography import BOLD, SANS, SERIF, T
 
@@ -139,8 +140,17 @@ def hero(theme):
 
 
 # ---------------------------------------------------------------- collaboration band
+def latest():
+    """The most recently updated repository (the busiest one wins a tie)."""
+    repos = history()["repos"]
+    slug = max(repos, key=lambda s: (repos[s]["last"], repos[s]["commits"]))
+    day = date.fromisoformat(repos[slug]["last"])
+    return f"Latest work: {NAMES[slug]} · {day.day} {day:%b}"
+
+
 def cta(theme):
-    for name, w, h in (("cta", 1200, 156), ("cta-m", 600, 264)):
+    news = latest()
+    for name, w, h in (("cta", 1200, 164), ("cta-m", 600, 306)):
         d = {}
         body = frame(d, 2, 2, w - 4, h - 4, tone.FANUS, 22, 34) + beam(2, 2, w - 4, h - 4, 22, tone.FANUS, 6)
 
@@ -160,8 +170,9 @@ def cta(theme):
 
         if w > 600:
             body += ring(92, 78) + lantern(d, tone.FANUS, 92, 84, 0.72)
-            body += T(d, SERIF, 178, 72, "Open to collaboration", 44, tone.INK)
-            body += T(d, SANS, 180, 116, "Code contributors · Research partners · Product collaborations", 24, tone.MUTED)
+            body += T(d, SERIF, 178, 66, "Open to collaboration", 44, tone.INK)
+            body += T(d, SANS, 180, 104, "Code contributors · Research partners · Product collaborations", 24, tone.MUTED)
+            body += gem(d, 188, 133, 5, tone.GREEN, True) + T(d, SANS, 204, 140, news, 21, tone.GREEN)
             path = "M1040 56v40m-13-13l13 13l13-13"
             body += G(
                 P(path, tone.FANUS, 3),
@@ -173,6 +184,10 @@ def cta(theme):
             body += T(d, SERIF, 300, 142, "Open to collaboration", 42, tone.INK, "middle")
             body += T(d, SANS, 300, 186, "Code contributors · Research partners", 25, tone.MUTED, "middle")
             body += T(d, SANS, 300, 220, "Product collaborations", 25, tone.MUTED, "middle")
+            width = SANS.width(news, 23)
+            body += gem(d, 292 - width / 2, 262, 5.5, tone.GREEN, True) + T(
+                d, SANS, 308, 270, news, 23, tone.GREEN, "middle", maxw=520
+            )
         save(
             theme, name, w, h, "Open to collaboration: code contributors, research partners and product collaborations.", body, d
         )
