@@ -1,5 +1,7 @@
 """Branch banners, map, method, buttons, threads and footer."""
 
+import math
+
 from .activity import constellation, gem, history, magnitude, recent
 from .export import save
 from .materials import KIND, backdrop, badge, beam, corners, frame, gbox, glass, inlay, pill
@@ -83,6 +85,27 @@ GROUPS = [
 CHILD = {"Homebrew Tap", "Fānus App", "Presence", "Blueprint", "Verify Evaluation", "BTC Decision Engine"}
 
 
+# map labels -> repository, so each box carries the same star as the astrolabe and its card
+SLUGS = {
+    "Notchly": "notchly",
+    "ClearDesk": "cleardesk",
+    "Homebrew Tap": "homebrew-tap",
+    "Vetro": "vetro",
+    "Living Seal · core": "Fanus-Living-Seal",
+    "Fānus App": "fanus-app",
+    "Presence": "fanus-presence",
+    "Blueprint": "fanus-blueprint",
+    "Verify Evaluation": "fanus-verify-prereg-eval",
+    "MarketFa": "marketfa-platform",
+    "FCF": "FCF",
+    "Polity Lab": "polity-lab",
+    "Chemistry to Life": "chemistry-to-life",
+    "Tesla 3-6-9": "tesla369",
+    "BTC Signal Lab": "btc-signal-lab",
+    "BTC Decision Engine": "btc-decision-engine",
+}
+
+
 def column(d, x, y, width, name, c, items, step=58):
     out = (
         gbox(x, y, width, 56, c, 16, 2)
@@ -99,21 +122,146 @@ def column(d, x, y, width, name, c, items, step=58):
         else:
             parent = top + 46
         out += gbox(x + indent, top, width - indent, 46, c if not indent else tone.LINE, 11)
-        out += T(d, BOLD if not indent else SANS, x + indent + 16, top + 30, item, 20, tone.INK, maxw=width - indent - 24)
+        out += T(d, BOLD if not indent else SANS, x + indent + 16, top + 30, item, 19, tone.INK, maxw=width - indent - 44)
+        slug = SLUGS[item]
+        out += gem(
+            d, x + width - 19, top + 23, round(magnitude(history()["repos"][slug]["commits"]) * 0.7, 1), c, recent(slug), j * 0.4
+        )
     return out
 
 
-def system_map(theme):
-    d = {}
-    body = backdrop(d, 1200, 610) + T(d, SERIF, 600, 62, "Four branches, one method", 37, tone.INK, "middle")
-    body += P("M600 82V108M156 130V108H1044V130M452 108V130M748 108V130", tone.LINE, 2)
-    for i, (name, key, items) in enumerate(GROUPS):
-        body += column(d, 30 + i * 296, 130, 252, name, getattr(tone, key), items)
-    body += T(d, SANS, 748, 300, "indented = built from", 17, tone.MUTED, "middle") + T(
-        d, SANS, 748, 323, "or serves the line above", 17, tone.MUTED, "middle"
+# The tree of life, as woven into Persian carpets: one trunk, four boughs, every repository a lit fruit.
+# branch: colour, emblem, name, junction, name position, leaves (map label, x, y, parent leaf)
+TREE = (
+    (
+        "APPS",
+        "apps",
+        "Native apps",
+        (392, 452),
+        (392, 500),
+        (
+            ("Notchly", 128, 388, None),
+            ("Vetro", 318, 372, None),
+            ("ClearDesk", 232, 500, None),
+            ("Homebrew Tap", 134, 590, "ClearDesk"),
+        ),
+    ),
+    (
+        "FANUS",
+        "fanus",
+        "Human–AI",
+        (452, 318),
+        (548, 324),
+        (
+            ("Living Seal · core", 352, 244, None),
+            ("Fānus App", 130, 166, "Living Seal · core"),
+            ("Presence", 318, 108, "Living Seal · core"),
+            ("Blueprint", 508, 166, "Living Seal · core"),
+            ("Verify Evaluation", 136, 270, "Living Seal · core"),
+        ),
+    ),
+    ("BIZ", "biz", "Business", (702, 212), (796, 218), (("MarketFa", 752, 108, None),)),
+    (
+        "RES",
+        "research",
+        "Research",
+        (796, 446),
+        (796, 494),
+        (
+            ("FCF", 724, 310, None),
+            ("Polity Lab", 952, 226, None),
+            ("Chemistry to Life", 1040, 318, None),
+            ("Tesla 3-6-9", 928, 392, None),
+            ("BTC Signal Lab", 1012, 478, None),
+            ("BTC Decision Engine", 1012, 570, "BTC Signal Lab"),
+        ),
+    ),
+)
+ROOTS = ("Understand", "Frame", "Design", "Build", "Verify")
+
+
+def limb(path, colour, width):
+    """A bough: a soft wide glow with a bright core."""
+    return P(path, colour, width, extra='stroke-opacity=".22"') + P(
+        path, colour, round(width * 0.3, 1), extra='stroke-opacity=".95"'
     )
-    body += T(d, BOLD, 600, 586, "Understand → frame → design → build → verify", 23, tone.FANUS, "middle")
-    save(theme, "map", 1200, 610, "Map of 16 projects and how they connect.", body, d)
+
+
+def foliage(p0, p1, p2, p3, colour):
+    """Small almond leaves along a bough, alternating sides, as on a carpet's tree."""
+    out = ""
+    for i, t in enumerate((0.3, 0.46, 0.62, 0.78)):
+        u = 1 - t
+        x, y = (u**3 * p0[k] + 3 * u * u * t * p1[k] + 3 * u * t * t * p2[k] + t**3 * p3[k] for k in (0, 1))
+        dx, dy = (3 * u * u * (p1[k] - p0[k]) + 6 * u * t * (p2[k] - p1[k]) + 3 * t * t * (p3[k] - p2[k]) for k in (0, 1))
+        heading = math.atan2(dy, dx) + (0.75 if i % 2 else -0.75)
+        tip = (x + 25 * math.cos(heading), y + 25 * math.sin(heading))
+        nx, ny = -math.sin(heading) * 8, math.cos(heading) * 8
+        mx, my = (x + tip[0]) / 2, (y + tip[1]) / 2
+        out += P(
+            f"M{x:.1f} {y:.1f}Q{mx + nx:.1f} {my + ny:.1f} {tip[0]:.1f} {tip[1]:.1f}Q{mx - nx:.1f} {my - ny:.1f} {x:.1f} {y:.1f}Z",
+            colour,
+            1,
+            colour,
+            'fill-opacity=".35" stroke-opacity=".8"',
+        )
+        out += P(f"M{x:.1f} {y:.1f}L{tip[0]:.1f} {tip[1]:.1f}", colour, 0.7, extra='stroke-opacity=".8"')
+    return out
+
+
+def leaf_tag(d, label, x, y, colour, beat):
+    slug = SLUGS[label]
+    w = BOLD.width(label, 21) + 58
+    out = gbox(round(x - w / 2, 1), y - 23, round(w, 1), 46, colour, 23)
+    out += gem(
+        d, round(x - w / 2 + 25, 1), y, round(magnitude(history()["repos"][slug]["commits"]), 1), colour, recent(slug), beat
+    )
+    return out + T(d, BOLD, round(x - w / 2 + 43, 1), y + 7, label, 21, tone.INK)
+
+
+def tree(theme):
+    d = {}
+    body = backdrop(d, 1200, 770) + T(d, SERIF, 48, 58, "Four branches, one method", 36, tone.INK)
+    brass = tone.FANUS
+    for i, word in enumerate(ROOTS):  # the roots are the method; light is drawn up from each
+        x = 232 + i * 184
+        root = f"M{x} 716C{x} 690 {600 + (x - 600) * 0.35:.0f} 700 600 668"
+        body += limb(root, brass, 9) + go(root, 3.2, tone.INK, 3, i * 0.5) + T(d, BOLD, x, 744, word, 21, brass, "middle")
+    d["bark"] = (
+        f'<linearGradient id="bark" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="{brass}"/>'
+        f'<stop offset="1" stop-color="{brass}" stop-opacity=".55"/></linearGradient>'
+    )
+    body += P(
+        "M556 686C586 668 590 620 590 558Q600 540 610 558C610 620 614 668 644 686Q600 672 556 686Z", brass, 1.2, "url(#bark)"
+    )
+    body += C(600, 618, 118, glow(d, "heart", brass, 0.32))
+    for n, (key, kind, name, (jx, jy), (nx, ny), leaves) in enumerate(TREE):
+        c = getattr(tone, key)
+        curve = (
+            (600, 562),
+            (round(600 + (jx - 600) * 0.15), round(jy + (562 - jy) * 0.45)),
+            (round(600 + (jx - 600) * 0.6), jy + 24),
+            (jx, jy),
+        )
+        bough = f"M600 562C{curve[1][0]} {curve[1][1]} {curve[2][0]} {curve[2][1]} {jx} {jy}"
+        body += limb(bough, c, 16) + foliage(*curve, c) + go(bough, 3, c, 5, n * 0.7)
+        places = {label: (x, y) for label, x, y, _ in leaves}
+        for label, x, y, parent in leaves:
+            px, py = places[parent] if parent else (jx, jy)
+            twig = f"M{px} {py}C{px + (x - px) * 0.5:.0f} {py} {x - (x - px) * 0.15:.0f} {y + (py - y) * 0.4:.0f} {x} {y}"
+            body += limb(twig, c, 7) + go(twig, 4.2, tone.INK, 2.4, (n + x) % 5 * 0.6)
+        for i, (label, x, y, _) in enumerate(leaves):
+            body += leaf_tag(d, label, x, y, c, (n + i) % 5 * 0.55)
+        w = BOLD.width(name, 23) + 26
+        body += badge(jx, jy, 27, c, kind)
+        body += R(round(nx - w / 2, 1), ny - 23, round(w, 1), 33, tone.BG, c, 16, 1.4, 'fill-opacity=".82"')
+        body += T(d, BOLD, nx, ny + 1, name, 23, tone.INK, "middle")
+    label = "The working field as a tree of life: 16 repositories on four boughs, rooted in one method."
+    save(theme, "map", 1200, 770, label, body, d)
+
+
+def system_map(theme):
+    tree(theme)
     d, y, body = {}, 96, ""
     for name, key, items in GROUPS:
         body += column(d, 40, y, 520, name, getattr(tone, key), items)
